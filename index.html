@@ -1,0 +1,2152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#dd5b0b">
+<title>eFootball Cups — run your own tournament</title>
+<meta name="description" content="Run or join an eFootball tournament. Registration, squads, fixtures, live scores, automatic results and a prize table. Free to play, works on any phone.">
+<link rel="canonical" href="https://efcup.netlify.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="eFootball Cups">
+<meta property="og:title" content="eFootball Cups — run your own tournament">
+<meta property="og:description" content="Register your team, get your fixtures, report scores and follow live matches. Start your own cup in minutes.">
+<meta property="og:url" content="https://efcup.netlify.app/">
+<meta property="og:image" content="https://efcup.netlify.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="eFootball Cups — run your own tournament">
+<meta name="twitter:description" content="Register your team, get your fixtures, report scores and follow live matches.">
+<meta name="twitter:image" content="https://efcup.netlify.app/og.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* Layout: phone-width app frame, fixed header, one scrolling pane, bottom tab bar. */
+:root{
+  --bg:#f2f4f7; --surface:#ffffff; --surface-2:#e7eaf0; --ink:#111624; --muted:#5b6478;
+  --line:#d7dbe4; --accent:#dd5b0b; --accent-ink:#ffffff; --accent-soft:#fdecdf;
+  --cyan:#0a6e80; --cyan-soft:#dcf0f3; --good:#13794f; --good-soft:#dff1e8;
+  --warn:#9a6700; --bad:#b32020; --shadow:0 8px 24px rgba(17,22,36,.09);
+  --fd:"Saira Condensed","Arial Narrow",sans-serif;
+  --fb:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d1017; --surface:#161a25; --surface-2:#212636; --ink:#eef1f7; --muted:#99a1b5;
+  --line:#2c3243; --accent:#ff7f3d; --accent-ink:#2a1203; --accent-soft:#3a2010;
+  --cyan:#3fc3d8; --cyan-soft:#10303a; --good:#4fc08d; --good-soft:#11311f;
+  --warn:#e0a52a; --bad:#ff6b6b; --shadow:0 8px 24px rgba(0,0,0,.5); color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0d1017; --surface:#161a25; --surface-2:#212636; --ink:#eef1f7; --muted:#99a1b5;
+  --line:#2c3243; --accent:#ff7f3d; --accent-ink:#2a1203; --accent-soft:#3a2010;
+  --cyan:#3fc3d8; --cyan-soft:#10303a; --good:#4fc08d; --good-soft:#11311f;
+  --warn:#e0a52a; --bad:#ff6b6b; --shadow:0 8px 24px rgba(0,0,0,.5); color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--fb);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3{font-family:var(--fd);margin:0;text-wrap:balance}
+.app{max-width:470px;margin:0 auto;height:100%;display:flex;flex-direction:column;background:var(--bg);border-left:1px solid var(--line);border-right:1px solid var(--line)}
+@media (max-width:471px){.app{border:0}}
+.top{display:flex;align-items:center;gap:10px;padding:max(12px,env(safe-area-inset-top)) 15px 12px;background:var(--surface);border-bottom:1px solid var(--line)}
+.mark{width:32px;height:32px;border-radius:9px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-family:var(--fd);font-weight:700;font-size:17px;flex:none}
+.tname{font-family:var(--fd);font-weight:700;font-size:19px;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:235px}
+.tsub{font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:235px}
+.ibtn{margin-left:auto;background:var(--surface-2);border:1px solid var(--line);border-radius:9px;width:34px;height:34px;display:grid;place-items:center;flex:none}
+.pane{flex:1;overflow-y:auto;overflow-x:hidden;padding:13px 15px 22px;display:none}
+.pane.on{display:block}
+.sec{font-family:var(--fd);font-size:14px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:16px 0 8px}
+.sec:first-child{margin-top:2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:10px}
+.tiles{display:flex;gap:9px;margin-bottom:10px}
+.tile{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 11px;min-width:0}
+.tile b{display:block;font-family:var(--fd);font-size:25px;line-height:1.05;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
+.tile span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:600;border:1px solid}
+.pill.open{background:var(--good-soft);color:var(--good);border-color:var(--good)}
+.pill.shut{background:var(--surface-2);color:var(--muted);border-color:var(--line)}
+.pill.live{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.pill.paid{background:var(--good-soft);color:var(--good);border-color:var(--good)}
+.pill.due{background:var(--accent-soft);color:var(--warn);border-color:var(--warn)}
+.blink{width:7px;height:7px;border-radius:50%;background:currentColor;animation:p 1.1s infinite}
+@keyframes p{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.blink{animation:none}}
+.btn{border:1px solid var(--line);background:var(--surface-2);border-radius:11px;padding:9px 13px;font-weight:600;font-size:14px}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.danger{color:var(--bad);border-color:var(--bad);background:none}
+.btn.sm{padding:6px 10px;font-size:13px;border-radius:9px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.wide{width:100%}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;font-weight:600}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 11px}
+.field textarea{resize:vertical;min-height:62px}
+.two{display:flex;gap:9px}.two>*{flex:1;min-width:0}
+.three{display:flex;gap:7px}.three>*{flex:1;min-width:0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{font-family:var(--fd);text-transform:uppercase;letter-spacing:.06em;font-size:11.5px;color:var(--muted);text-align:right;padding:5px 3px;font-weight:700}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+td{padding:7px 3px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+td.tm{font-weight:600;overflow:hidden;text-overflow:ellipsis;max-width:120px;white-space:nowrap}
+.pts{color:var(--accent);font-weight:700}
+.scroller{overflow-x:auto}
+.fx{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:10px 11px;margin-bottom:8px}
+.fx.livefx{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.fx .head{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--muted);margin-bottom:6px}
+.fx .teams{display:flex;align-items:center;gap:9px}
+.fx .nm{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fx .nm.away{text-align:right}
+.fx .sc{font-family:var(--fd);font-size:20px;font-variant-numeric:tabular-nums;background:var(--surface-2);border-radius:8px;padding:1px 10px;flex:none}
+.fx .foot{margin-top:8px;display:flex;gap:7px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.sq{display:flex;gap:9px;align-items:flex-start;border-top:1px solid var(--line);padding:9px 0}
+.sq:first-of-type{border-top:0}
+.posbox{width:40px;height:40px;flex:none;border-radius:9px;background:var(--cyan-soft);color:var(--cyan);display:grid;place-items:center;font-family:var(--fd);font-weight:700;font-size:13px}
+.sq .pn{font-weight:600;line-height:1.2}
+.hiw{padding:0}
+.hiw summary{padding:13px;font-weight:700;cursor:pointer;list-style:none;display:flex;
+  align-items:center;justify-content:space-between;gap:8px}
+.hiw summary::-webkit-details-marker{display:none}
+.hiw summary::after{content:"\25BE";color:var(--muted);font-size:13px}
+.hiw[open] summary::after{content:"\25B4"}
+.hiw[open] summary{border-bottom:1px solid var(--line)}
+.hiwbody{padding:13px}
+.hiwrow{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}
+.hiwrow:last-of-type{border-bottom:0}
+.hiwrow .pn{font-weight:600;line-height:1.25;margin-bottom:2px}
+.hiwrow .pd{font-size:12.5px;color:var(--muted);line-height:1.45}
+.hiwrow .posbox{width:28px;height:28px;border-radius:8px;font-size:12px}
+.sq .pd{font-size:12px;color:var(--muted)}
+.rat{margin-left:auto;font-family:var(--fd);font-size:19px;color:var(--accent);font-variant-numeric:tabular-nums;flex:none}
+.note{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.banner{border-radius:12px;padding:11px 12px;font-size:13px;margin-bottom:10px;border:1px solid}
+.banner.info{background:var(--cyan-soft);border-color:var(--cyan);color:var(--cyan)}
+.banner.warn{background:var(--accent-soft);border-color:var(--warn);color:var(--warn)}
+.banner.bad{background:var(--surface);border-color:var(--bad);color:var(--bad)}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:14px;padding:20px 15px;text-align:center;color:var(--muted);font-size:14px}
+.empty h3{color:var(--ink);font-size:17px;margin-bottom:5px}
+.livecard{background:var(--surface);border:1px solid var(--accent);border-radius:14px;padding:12px;margin-bottom:10px}
+.livecard .t{font-family:var(--fd);font-size:18px}
+a.watch{display:block;text-align:center;background:var(--accent);color:var(--accent-ink);text-decoration:none;border-radius:11px;padding:10px;font-weight:600;margin-top:9px}
+.tabs{display:flex;border-top:1px solid var(--line);background:var(--surface);padding-bottom:env(safe-area-inset-bottom)}
+.tab{flex:1;min-width:0;background:none;border:0;border-top:2px solid transparent;padding:8px 1px 11px;font-size:10.5px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px}
+.tab .g{font-size:16px;line-height:1}
+.tab[aria-selected="true"]{color:var(--accent);border-top-color:var(--accent);font-weight:600}
+.badge{position:absolute;transform:translate(13px,-5px);background:var(--accent);color:var(--accent-ink);border-radius:999px;font-size:10px;padding:0 5px;font-weight:700}
+.rowline{display:flex;align-items:center;gap:9px;padding:9px 0;border-top:1px solid var(--line)}
+.rowline:first-child{border-top:0}
+.rowline .g1{flex:1;min-width:0}
+.rowline .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rowline .sub{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+pre{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px;overflow-x:auto;font-size:12.5px;margin:8px 0}
+:root[data-skin="green"] {--accent:#1f7a45;--accent-soft:#e2f1e9;--accent-ink:#ffffff}
+:root[data-skin="blue"]  {--accent:#1b5fc1;--accent-soft:#e3ecfb;--accent-ink:#ffffff}
+:root[data-skin="purple"]{--accent:#6b35c9;--accent-soft:#ece3fb;--accent-ink:#ffffff}
+:root[data-skin="red"]   {--accent:#c02033;--accent-soft:#fbe4e7;--accent-ink:#ffffff}
+@media (prefers-color-scheme:dark){
+  :root[data-skin="green"]:not([data-theme="light"]) {--accent:#4cc98a;--accent-soft:#12301f;--accent-ink:#04220f}
+  :root[data-skin="blue"]:not([data-theme="light"])  {--accent:#5aa0ff;--accent-soft:#11243f;--accent-ink:#04172e}
+  :root[data-skin="purple"]:not([data-theme="light"]){--accent:#a983ff;--accent-soft:#241640;--accent-ink:#180a33}
+  :root[data-skin="red"]:not([data-theme="light"])   {--accent:#ff6b7d;--accent-soft:#3a1017;--accent-ink:#2d0409}
+}
+:root[data-theme="dark"][data-skin="green"] {--accent:#4cc98a;--accent-soft:#12301f;--accent-ink:#04220f}
+:root[data-theme="dark"][data-skin="blue"]  {--accent:#5aa0ff;--accent-soft:#11243f;--accent-ink:#04172e}
+:root[data-theme="dark"][data-skin="purple"]{--accent:#a983ff;--accent-soft:#241640;--accent-ink:#180a33}
+:root[data-theme="dark"][data-skin="red"]   {--accent:#ff6b7d;--accent-soft:#3a1017;--accent-ink:#2d0409}
+.picker{background:var(--bg)}
+.picker .hero{display:flex;align-items:center;gap:11px;margin-bottom:4px}
+.picker .hero .mk{width:44px;height:44px;border-radius:13px;background:var(--accent);color:var(--accent-ink);
+  display:grid;place-items:center;font-family:var(--fd);font-weight:700;font-size:21px;flex:none;border:0}
+.picker h1{font-family:var(--fd);font-size:30px;line-height:1.05}
+.picker .sub{color:var(--muted);font-size:14px;margin:2px 0 16px}
+.search{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:11px 13px;margin-bottom:12px}
+.cuprow{display:flex;gap:11px;align-items:center;width:100%;text-align:left;background:var(--surface);
+  border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:9px}
+.cuprow .badge2{width:46px;height:46px;border-radius:12px;background:var(--accent-soft);color:var(--accent);
+  display:grid;place-items:center;font-family:var(--fd);font-weight:700;font-size:17px;flex:none}
+.form{display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle}
+.form i{width:15px;height:15px;border-radius:4px;font-size:9.5px;font-style:normal;font-weight:700;
+  display:grid;place-items:center;color:#fff}
+.form i.w{background:var(--good)} .form i.d{background:var(--muted)} .form i.l{background:var(--bad)}
+.tap{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px}
+.livescore{background:var(--accent);color:var(--accent-ink)}
+.filters2{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x proximity}
+.filters2 .chip{flex:none;scroll-snap-align:start;white-space:nowrap}
+.overlay{position:fixed;inset:0;background:rgba(8,10,16,.6);display:flex;align-items:flex-end;justify-content:center;z-index:60}
+.sheet{background:var(--surface);width:100%;max-width:470px;border-radius:18px 18px 0 0;
+  padding:16px 15px calc(18px + env(safe-area-inset-bottom));max-height:90%;overflow-y:auto}
+.sheet h3{font-size:20px;margin-bottom:3px}
+.scorebox{display:flex;align-items:center;gap:10px;margin:12px 0}
+.scorebox .tn{flex:1;min-width:0;font-weight:600;font-size:14px}
+.scorebox .tn.r{text-align:right}
+.scorebox input{width:62px;flex:none;text-align:center;font-family:var(--fd);font-size:24px;
+  border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:6px 0}
+.filebtn{display:block;border:1px dashed var(--line);border-radius:12px;padding:15px;text-align:center;
+  color:var(--muted);font-size:13.5px;margin-top:4px}
+.thumb{max-width:100%;border-radius:10px;margin-top:9px;display:block}
+.warnrow{color:var(--bad);font-size:12.5px;width:100%}
+.okrow{color:var(--good);font-size:12.5px;width:100%}
+a.proof{color:var(--accent);font-weight:600;text-decoration:underline;font-size:12px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none !important}
+</style>
+</head>
+<body>
+<div class="app" id="app" hidden>
+  <header class="top">
+    <button class="mark" id="switchCup" title="Switch tournament" aria-label="Switch tournament">eF</button>
+    <div style="min-width:0">
+      <div class="tname" id="hTitle">eFootball Cup</div>
+      <div class="tsub" id="hSub">Connecting…</div>
+    </div>
+    <button class="ibtn" id="themeBtn" aria-label="Switch light and dark">◐</button>
+  </header>
+
+  <section class="pane picker" id="p-find"></section>
+  <section class="pane on" id="p-home"></section>
+  <section class="pane" id="p-squad"></section>
+  <section class="pane" id="p-fixtures"></section>
+  <section class="pane" id="p-live"></section>
+  <section class="pane" id="p-admin"></section>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="false" data-tab="find"><span class="g">⌕</span>Find</button>
+    <button class="tab" role="tab" aria-selected="true" data-tab="home"><span class="g">▣</span>Cup</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="squad"><span class="g">⛉</span>My team</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="fixtures"><span class="g">⚑</span>Fixtures<span class="badge" id="fBadge" hidden>0</span></button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="live"><span class="g">◉</span>Live<span class="badge" id="lBadge" hidden>0</span></button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="admin"><span class="g">⚙</span>Admin<span class="badge" id="aBadge" hidden>0</span></button>
+  </nav>
+</div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+"use strict";
+const CARD_TYPES=["Standard","Featured","Trending","POTW","Epic","Show Time","Big Time","Startup","Nominating","Legendary"];
+const POSITIONS=["GK","CB","LB","RB","DMF","CMF","AMF","LMF","RMF","LWF","RWF","SS","CF"];
+const DEFAULT_CFG={name:"eFootball Cup",fee:20,currency:"GHS",slots:16,format:"league",starts:null,gap:45,
+  match_len:"6 min halves",squad_min:11,is_open:true,split:[50,30,20],pay:"",rules:"",
+  group_size:4,advance_n:2,report_hours:24,reg_closes:null,auto_start:true,round_hours:24,theme:"orange"};
+const THEMES=["orange","green","blue","purple","red"];
+const VAPID_PUBLIC="BC7eD3OTbeWDJq546qeBhHKbC4vqs6RBzFCqt64uk_Z5TzQ5j3q322Po_T7qvEgli-azSXDbw1qO4_OhWKRSIf0";
+const FORMATS=["league","knockout","groups"];
+const FORMAT_LABEL={league:"League, everyone plays everyone",knockout:"Straight knockout",
+  groups:"Group stage, then knockout"};
+
+const S={cfg:null,teams:[],matches:[],lives:[],reports:[],archives:[],tab:"home",err:null,loaded:false,
+         id:null,pin:null,adminPin:null,
+         cup:null,cupCode:"",cups:[],plat:null,platPin:null,platList:[],push:"off"};
+let sb=null;
+
+/* ---------- storage ---------- */
+function key(k){return "efcup."+(S.cupCode||"main")+"."+k}
+function loadMe(){
+  try{
+    const a=JSON.parse(localStorage.getItem(key("me"))||"null");
+    if(a){S.id=a.id;S.pin=a.pin;} else {S.id=null;S.pin=null;}
+    S.adminPin=localStorage.getItem(key("admin"))||null;
+    S.platPin=localStorage.getItem("efcup.platform")||null;
+  }catch(e){}
+}
+function saveMe(){
+  try{
+    if(S.id) localStorage.setItem(key("me"),JSON.stringify({id:S.id,pin:S.pin}));
+    else localStorage.removeItem(key("me"));
+    if(S.adminPin) localStorage.setItem(key("admin"),S.adminPin); else localStorage.removeItem(key("admin"));
+    if(S.platPin) localStorage.setItem("efcup.platform",S.platPin); else localStorage.removeItem("efcup.platform");
+  }catch(e){}
+}
+
+/* ---------- dom ---------- */
+function guideText(c){
+  const link=location.origin+location.pathname+"#"+S.cupCode;
+  const fmt=c.format==="knockout"?"straight knockout"
+          :c.format==="groups"?"group stage, then knockout":"league — everyone plays everyone";
+  const hrs=c.report_hours>0?c.report_hours:24;
+  const L=[];
+  const line=s=>L.push(s);
+  const rule="===============================";
+  const dash="-------------------------------";
+  line(rule);
+  line("   "+c.name.toUpperCase()+" - PLAYER GUIDE");
+  line("   Read this once. It takes 5 minutes.");
+  line(rule);
+  line("");
+  line("WHAT THIS APP DOES");
+  line("It runs the whole tournament by itself.");
+  line("You register your team and your cards, the app");
+  line("draws the fixtures, gives you one match per day,");
+  line("and you report your own scores. The table and the");
+  line("bracket update themselves. The organiser only steps");
+  line("in when two players disagree.");
+  line("");
+  line("No app store. No account. Just a link and a PIN.");
+  line("");
+  line("Format: "+fmt);
+  line("");
+  line(dash);
+  line("1. GET INTO THE APP");
+  line(dash);
+  line("Open: "+link);
+  line("");
+  line("Make it an app on your phone:");
+  line("- Android (Chrome): menu dots > Add to Home screen");
+  line("- iPhone (Safari): Share box > Add to Home Screen");
+  line("");
+  line("Do this. If you do not install it, notifications");
+  line("will not work on iPhone.");
+  line("");
+  line(dash);
+  line("2. THE SIX TABS AT THE BOTTOM");
+  line(dash);
+  line("Find      - search for other tournaments");
+  line("Cup       - the table, the prize pot, the rules");
+  line("My team   - your registration and your squad");
+  line("Fixtures  - every match in the cup");
+  line("Live      - matches being streamed right now");
+  line("Admin     - organiser only, you do not need it");
+  line("");
+  line(dash);
+  line("3. REGISTER YOUR TEAM");
+  line(dash);
+  line("Go to MY TEAM and fill in:");
+  line("");
+  line("- Team name");
+  line("- eFootball ID / in-game name");
+  line("- WhatsApp number");
+  line("   your opponent uses this to arrange kick-off,");
+  line("   so use a number you do not mind sharing with");
+  line("   the other players");
+  line("- Choose a 4-digit PIN");
+  line("   WRITE IT DOWN. It is the only way back into");
+  line("   your team. Only the organiser can reset it.");
+  line("");
+  line("Then add your squad. Tap ADD A PLAYER CARD and");
+  line("enter each card exactly as it reads in the game:");
+  line("");
+  line("- Player name");
+  line("- Card type (Standard, Big Time, Show Time,");
+  line("  Featured, Legendary, Nominating, POTW...)");
+  line("- Position");
+  line("- Overall rating");
+  line("- Card release date");
+  line("- Club / national team");
+  line("");
+  line("Minimum "+c.squad_min+" cards. Add every card you");
+  line("intend to use. If a dispute comes and your squad");
+  line("is half empty, that is your own problem.");
+  line("");
+  line("Tap SAVE MY REGISTRATION when you are done.");
+  line("");
+  line(dash);
+  line("4. "+(c.fee>0?"PAY AND WAIT TO BE LET IN":"WAIT TO BE LET IN"));
+  line(dash);
+  if(c.require_approval){
+    line("After saving you will see:");
+    line('"Waiting for the organiser to approve you"');
+  } else {
+    line("After saving your team is in the list.");
+  }
+  if(c.fee>0){
+    line('"Entry fee '+money(c.fee)+' outstanding"');
+    line("");
+    line("Send "+money(c.fee)+(c.pay?" to "+c.pay:" to the organiser")+".");
+    line("Once it is confirmed the tag turns green:");
+    line('"Entry fee received"');
+  }
+  line("");
+  line("You can keep editing your squad while you wait.");
+  line("You are NOT in the draw until the tags are green.");
+  line("");
+  line(dash);
+  line("5. TURN ON NOTIFICATIONS");
+  line(dash);
+  line("MY TEAM > scroll to ALERTS >");
+  line("TURN ON NOTIFICATIONS > tap Allow.");
+  line("");
+  line("Your phone then buzzes when:");
+  line("- a new matchday opens");
+  line("- your opponent reports your score and you");
+  line("  need to confirm it");
+  line("");
+  line("Without this you WILL miss a match and lose it.");
+  line("");
+  line(dash);
+  line("6. ONE MATCH PER DAY");
+  line(dash);
+  line("Once registration closes the app draws the whole");
+  line("schedule automatically. Everyone plays one fixture");
+  line("per day.");
+  line("");
+  line("On the FIXTURES tab your matches show the matchday");
+  line("and the exact kick-off time.");
+  line("");
+  line("A match that is not today's is LOCKED. It says:");
+  line('"Locked until ... - one fixture a day, this one');
+  line('opens on its day."');
+  line("");
+  line("Locked means locked. No message button, no report");
+  line("button, no going live. You cannot play tomorrow's");
+  line("match today.");
+  line("");
+  line(dash);
+  line("7. ARRANGE AND PLAY");
+  line(dash);
+  line("When your match opens, tap MESSAGE on the fixture.");
+  line("It opens WhatsApp straight to your opponent.");
+  line("Agree a time and play.");
+  line("");
+  line("Match length: "+(c.match_len||6)+" minute halves.");
+  line("");
+  line(dash);
+  line("8. REPORT THE SCORE  <- THE IMPORTANT PART");
+  line(dash);
+  line("Straight after full time, BOTH players do this:");
+  line("");
+  line("FIXTURES > find your match > REPORT SCORE");
+  line("- Type the final score as home-away, e.g. 3-1");
+  line('- Tap "Tap to add your result screenshot" and');
+  line("  attach a photo of the in-game result screen");
+  line("- If it went to penalties, put the shootout");
+  line("  score in the penalty boxes too");
+  line("- SUBMIT RESULT");
+  line("");
+  line("What happens next:");
+  line("");
+  line("BOTH REPORT THE SAME SCORE");
+  line("  Confirmed instantly. The table updates itself.");
+  line("  Nobody waits for the organiser.");
+  line("");
+  line("ONLY ONE OF YOU REPORTS");
+  line("  You have "+hrs+" hours from kick-off. If the other");
+  line("  player stays silent until the time runs out,");
+  line("  the reported score stands and the silent player");
+  line("  loses the right to argue it.");
+  line("");
+  line("YOUR TWO REPORTS DISAGREE");
+  line("  The fixture turns red. Both screenshots go to");
+  line("  the organiser, who sets the correct score.");
+  line("  That decision is final.");
+  line("");
+  line("NEITHER OF YOU REPORTS");
+  line("  Group match: voided, neither of you gets");
+  line("  anything from it.");
+  line("  Knockout match: the organiser decides.");
+  line("");
+  line("So report. Every time. With the screenshot.");
+  line("");
+  line(dash);
+  line("9. STREAMING (OPTIONAL)");
+  line(dash);
+  line("Start a screen broadcast to YouTube, Twitch or");
+  line("Kick on your phone, then:");
+  line("");
+  line("LIVE tab > paste the link > GO LIVE");
+  line("");
+  line("Everyone in the cup sees your match under Live");
+  line("and can tap WATCH THE STREAM. Tap the + buttons");
+  line("to update the live score as you play.");
+  line("Tap END LIVE when you finish.");
+  line("");
+  line(dash);
+  line("10. FOLLOWING THE CUP");
+  line(dash);
+  line("The CUP tab shows the table, the prize pot, who");
+  line("has paid, the rules, recent form, and the");
+  line('"Qualified" marks once the group stage settles.');
+  line("When the groups finish the app builds the");
+  line("knockout bracket by itself.");
+  line("");
+  line(dash);
+  line("11. COMING BACK / NEW PHONE");
+  line(dash);
+  line('Open the link > MY TEAM > "Already registered?"');
+  line("> pick your team name > enter your 4-digit PIN.");
+  line("Everything comes back.");
+  line("");
+  line(dash);
+  line("12. CONDUCT");
+  line(dash);
+  line("No account sharing. The person who registered");
+  line("plays the matches. Report honestly. A false");
+  line("report with a doctored screenshot means removal");
+  line("from this cup and the next one, with no refund.");
+  line("");
+  if((c.rules||"").trim()){
+    line(dash);
+    line("THE ORGANISER'S RULES FOR THIS CUP");
+    line(dash);
+    line(c.rules.trim());
+    line("");
+  }
+  line(rule);
+  line("Questions - message the organiser"
+    +(c.owner_name?" ("+c.owner_name+")":"")+".");
+  line(rule);
+  return L.join("\n");
+}
+
+function howItWorksCard(c){
+  const mine=myTeam&&myTeam();
+  const wrap=h("details",{class:"card hiw"});
+  if(!mine) wrap.setAttribute("open","");
+  wrap.appendChild(h("summary",{text:"How it works — read this first"}));
+  const body=h("div",{class:"hiwbody"});
+  [["1","Register","My team → team name, eFootball ID, WhatsApp number, and a 4-digit PIN you choose. Write the PIN down — it is how you get back in."],
+   ["2","Add your cards","Every card you will use: name, card type, position, rating, release date, club. Minimum "+c.squad_min+"."],
+   [c.fee>0?"3":"3",c.fee>0?"Pay the entry":"Get approved",
+     c.fee>0?("Send "+money(c.fee)+(c.pay?" to "+c.pay:"")+". You are only in the draw once the organiser marks you paid"+(c.require_approval?" and approves you":"")+"."):
+             "The organiser lets you in, then you are in the draw."],
+   ["4","Turn on alerts","My team → Alerts → Turn on notifications. Your phone buzzes when a round opens and when your opponent reports."],
+   ["5","One match a day","The app draws the fixtures itself. Tomorrow's match stays locked until tomorrow. Tap Message to arrange kick-off with your opponent."],
+   ["6","Report the score","Both players report the same score with a screenshot and it confirms instantly. Only one reports and the clock runs out — that score stands. Disagree and the organiser settles it."]
+  ].forEach(r=>body.appendChild(h("div",{class:"hiwrow"},
+      h("div",{class:"posbox",text:r[0]}),
+      h("div",{style:"min-width:0;flex:1"},
+        h("div",{class:"pn",text:r[1]}),
+        h("div",{class:"pd",style:"white-space:normal",text:r[2]})))));
+  const b=h("button",{class:"btn primary wide",style:"margin-top:10px",
+    text:"Copy the full guide for WhatsApp",
+    onclick:function(){const btn=this;const t=guideText(c);
+      navigator.clipboard.writeText(t).then(()=>{
+        btn.textContent="Copied — paste it in your group";
+        setTimeout(()=>btn.textContent="Copy the full guide for WhatsApp",2400);})
+      .catch(()=>{toast("Couldn't copy here — hold the text in the box below instead");
+        const ta=h("textarea",{style:"width:100%;height:180px;margin-top:8px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 11px"});
+        ta.value=t; body.appendChild(ta); ta.select();});}});
+  body.appendChild(b);
+  body.appendChild(h("p",{class:"note",
+    text:"Anyone can copy this. It fills in this cup's name, fee, payment number, link and rules automatically."}));
+  wrap.appendChild(body);
+  return wrap;
+}
+
+function h(tag,props){
+  const n=document.createElement(tag);
+  if(props) for(const k in props){
+    const v=props[k];
+    if(v==null||v===false) continue;
+    if(k==="class") n.className=v;
+    else if(k==="text") n.textContent=v;
+    else if(k.slice(0,2)==="on") n.addEventListener(k.slice(2).toLowerCase(),v);
+    else n.setAttribute(k,v);
+  }
+  for(let i=2;i<arguments.length;i++){
+    const kids=Array.isArray(arguments[i])?arguments[i]:[arguments[i]];
+    kids.forEach(c=>{if(c==null||c===false)return;
+      n.appendChild(typeof c==="object"?c:document.createTextNode(String(c)));});
+  }
+  return n;
+}
+const $=s=>document.querySelector(s);
+function clear(n){while(n.firstChild)n.removeChild(n.firstChild);return n}
+let toastT=null;
+function toast(msg){
+  let t=$("#toast");
+  if(!t){t=h("div",{id:"toast"});document.body.appendChild(t);
+    t.style.cssText="position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 15px;border-radius:999px;font-size:13.5px;z-index:50;max-width:90vw;text-align:center";}
+  t.textContent=msg;t.style.display="block";
+  clearTimeout(toastT);toastT=setTimeout(()=>{t.style.display="none"},2600);
+}
+function field(label,type,val,on,ph){
+  const inp=h("input",{type:type,value:val==null?"":val,placeholder:ph||""});
+  if(type==="number") inp.setAttribute("inputmode","numeric");
+  inp.addEventListener("input",()=>on(inp.value));
+  return h("div",{class:"field"},h("label",{text:label}),inp);
+}
+function select(label,opts,val,on){
+  const sel=h("select",null,opts.map(o=>h("option",{value:o,text:o,selected:o===val?"selected":null})));
+  sel.addEventListener("change",()=>on(sel.value));
+  return h("div",{class:"field"},h("label",{text:label}),sel);
+}
+
+/* ---------- data ---------- */
+const cfg=()=>S.cfg||DEFAULT_CFG;
+const myTeam=()=>S.id?S.teams.find(t=>t.id===S.id)||null:null;
+const isAdmin=()=>!!S.adminPin;
+function teamOf(id){return S.teams.find(t=>t.id===id)||null}
+function teamName(id){const t=teamOf(id);return t?t.team:(id?"Unknown team":"To be decided")}
+function money(v){return (cfg().currency||"GHS")+" "+Number(v||0).toLocaleString()}
+function safeUrl(u){return typeof u==="string"&&u.slice(0,8)==="https://"?u:null}
+function when(iso){
+  if(!iso) return "Time to be set";
+  const d=new Date(iso); if(isNaN(d.getTime())) return "Time to be set";
+  return d.toLocaleString(undefined,{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+}
+function deadline(m){
+  const hrs=+cfg().report_hours||0;
+  if(!m.kick||!hrs) return null;
+  const d=new Date(m.kick); if(isNaN(d.getTime())) return null;
+  return d.getTime()+hrs*3600000;
+}
+function locked(m){
+  if(!m.kick) return false;
+  const t=new Date(m.kick).getTime();
+  return !isNaN(t)&&Date.now()<t;
+}
+function dueText(m){
+  const dl=deadline(m); if(!dl) return "";
+  const left=dl-Date.now();
+  if(left<=0) return "Reporting closed";
+  const hrs=Math.floor(left/3600000),mins=Math.floor(left%3600000/60000);
+  return "Report within "+(hrs?hrs+"h "+mins+"m":mins+"m");
+}
+function scoreText(m){
+  if(m.status==="void") return "void";
+  if(m.status!=="final") return "v";
+  return m.home_score+" – "+m.away_score+(m.pens_h!=null&&m.pens_a!=null?" ("+m.pens_h+"–"+m.pens_a+" pens)":"");
+}
+function liveOf(mid){return S.lives.find(l=>l.match_id===mid)||null}
+function formOf(id){
+  return S.matches.filter(m=>m.status==="final"&&(m.home===id||m.away===id))
+    .sort((a,b)=>String(a.kick||"").localeCompare(String(b.kick||"")))
+    .slice(-5).map(m=>{
+      const mine=m.home===id?m.home_score:m.away_score, his=m.home===id?m.away_score:m.home_score;
+      if(mine>his) return "w"; if(mine<his) return "l";
+      const pm=m.home===id?m.pens_h:m.pens_a, pt=m.home===id?m.pens_a:m.pens_h;
+      if(pm!=null&&pt!=null) return pm>pt?"w":"l";
+      return "d";
+    });
+}
+function formChips(id){
+  const f=formOf(id); if(!f.length) return null;
+  return h("span",{class:"form"},f.map(x=>h("i",{class:x,text:x.toUpperCase()})));
+}
+function tapTeam(id){
+  const t=teamOf(id);
+  return t?h("span",{class:"tap",onclick:e=>{e.stopPropagation();openTeam(id)},text:t.team}):null;
+}
+function openTeam(id){
+  const t=teamOf(id); if(!t)return;
+  const titles=S.archives.filter(a=>a.champion===t.team).length;
+  const finals=S.archives.filter(a=>a.runner_up===t.team).length;
+  const ms=S.matches.filter(m=>m.home===id||m.away===id)
+    .sort((a,b)=>String(a.kick||"").localeCompare(String(b.kick||"")));
+  const played=ms.filter(m=>m.status==="final");
+  let w=0,d=0,l=0,gf=0,ga=0;
+  played.forEach(m=>{const mine=m.home===id?m.home_score:m.away_score,his=m.home===id?m.away_score:m.home_score;
+    gf+=mine;ga+=his; if(mine>his)w++;else if(mine<his)l++;else d++;});
+  const ov=h("div",{class:"overlay",onclick:e=>{if(e.target===ov)document.body.removeChild(ov)}});
+  const sheet=h("div",{class:"sheet"});
+  sheet.appendChild(h("h3",{text:t.team}));
+  sheet.appendChild(h("div",{class:"note",style:"margin:0",
+    text:[t.efid||null,t.grp!=null?"Group "+groupLetter(t.grp):null,
+          t.paid?"Entry paid":"Entry outstanding"].filter(Boolean).join(" · ")}));
+  const fc=formChips(id);
+  if(fc) sheet.appendChild(h("div",{style:"margin-top:8px"},h("span",{class:"note",text:"Recent form"}),fc));
+  sheet.appendChild(h("div",{class:"tiles",style:"margin-top:12px"},
+    h("div",{class:"tile"},h("b",{text:w+"-"+d+"-"+l}),h("span",{text:"W-D-L"})),
+    h("div",{class:"tile"},h("b",{text:gf+":"+ga}),h("span",{text:"goals"})),
+    h("div",{class:"tile"},h("b",{text:String(titles)}),h("span",{text:titles===1?"title":"titles"}))));
+  if(titles||finals) sheet.appendChild(h("div",{class:"note",
+    text:(titles?titles+" cup"+(titles>1?"s":"")+" won":"")+(titles&&finals?", ":"")
+      +(finals?finals+" final"+(finals>1?"s":"")+" lost":"")}));
+
+  sheet.appendChild(h("div",{class:"sec"},"Matches"));
+  if(!ms.length) sheet.appendChild(h("div",{class:"empty"},"No fixtures yet."));
+  ms.forEach(m=>{
+    const lv=liveOf(m.id);
+    sheet.appendChild(h("div",{class:"fx"+(lv?" livefx":"")},
+      h("div",{class:"head"},h("span",{text:m.round_name||("Round "+m.round)}),
+        h("span",{text:"·"}),h("span",{text:when(m.kick)})),
+      h("div",{class:"teams"},
+        h("div",{class:"nm",text:teamName(m.home)}),
+        h("div",{class:"sc"+(lv?" livescore":""),
+          text:lv?(lv.score_h+" – "+lv.score_a):scoreText(m)}),
+        h("div",{class:"nm away",text:teamName(m.away)}))));
+  });
+
+  sheet.appendChild(h("div",{class:"sec"},"Squad"));
+  const sq=h("div",{class:"card"});
+  (t.squad||[]).forEach(pl=>sq.appendChild(h("div",{class:"sq"},
+    h("div",{class:"posbox",text:pl.pos||"—"}),
+    h("div",{style:"min-width:0;flex:1"},h("div",{class:"pn",text:pl.name}),
+      h("div",{class:"pd",text:[pl.card,pl.club,pl.release?"released "+pl.release:null].filter(Boolean).join(" · ")})),
+    h("div",{class:"rat",text:pl.rating||""}))));
+  if(!(t.squad||[]).length) sq.appendChild(h("div",{class:"note",style:"margin:0",text:"No cards registered."}));
+  sheet.appendChild(sq);
+  sheet.appendChild(h("button",{class:"btn wide",style:"margin-top:10px",text:"Close",
+    onclick:()=>{if(ov.parentNode)document.body.removeChild(ov)}}));
+  ov.appendChild(sheet);document.body.appendChild(ov);
+}
+function okTeams(){return S.teams.filter(t=>t.approved)}
+function waitingTeams(){return S.teams.filter(t=>!t.approved)}
+/* ---------- notifications ---------- */
+function b64ToBytes(s){
+  const pad="=".repeat((4-s.length%4)%4);
+  const raw=atob((s+pad).replace(/-/g,"+").replace(/_/g,"/"));
+  const out=new Uint8Array(raw.length);
+  for(let i=0;i<raw.length;i++) out[i]=raw.charCodeAt(i);
+  return out;
+}
+function iosStandalone(){
+  return window.navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+}
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+async function checkPush(){
+  try{
+    if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){
+      S.push="unsupported"; return; }
+    if(Notification.permission==="denied"){ S.push="blocked"; return; }
+    const reg=await navigator.serviceWorker.ready;
+    const sub=await reg.pushManager.getSubscription();
+    S.push=(sub&&Notification.permission==="granted")?"on":"off";
+  }catch(e){ S.push="unsupported"; }
+}
+async function enablePush(){
+  if(!S.id){toast("Open your team first");return}
+  if(S.push==="unsupported"){toast("This phone can't do notifications");return}
+  if(isIOS&&!iosStandalone()){
+    toast("On iPhone, add the app to your home screen first, then open it from there");return}
+  try{
+    const perm=await Notification.requestPermission();
+    if(perm!=="granted"){toast("Notifications are blocked. Turn them on in your phone settings.");return}
+    const reg=await navigator.serviceWorker.ready;
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true,
+      applicationServerKey:b64ToBytes(VAPID_PUBLIC)});
+    const r=await rpc("push_save",{p_endpoint:sub.endpoint,p_team:S.id,p_pin:S.pin});
+    if(r.ok){ S.push="on"; toast("Notifications on"); renderAll(true); }
+  }catch(e){ toast("Couldn't turn notifications on here"); }
+}
+async function disablePush(){
+  try{
+    const reg=await navigator.serviceWorker.ready;
+    const sub=await reg.pushManager.getSubscription();
+    if(sub){ await rpc("push_forget",{p_endpoint:sub.endpoint}); await sub.unsubscribe(); }
+  }catch(e){}
+  S.push="off"; toast("Notifications off"); renderAll(true);
+}
+function pushCard(){
+  if(!S.id) return null;
+  const box=h("div",{class:"card"});
+  box.appendChild(h("div",{class:"sec",style:"margin:0 0 6px"},"Notifications"));
+  if(S.push==="on"){
+    box.appendChild(h("div",{class:"note",style:"margin:0",
+      text:"On. Your phone buzzes when your opponent reports, and when a new round opens."}));
+    box.appendChild(h("button",{class:"btn wide",style:"margin-top:9px",text:"Turn them off",onclick:disablePush}));
+  }else if(S.push==="blocked"){
+    box.appendChild(h("div",{class:"note",style:"margin:0",
+      text:"Blocked on this phone. Turn notifications back on for this app in your phone settings, then come back."}));
+  }else if(S.push==="unsupported"){
+    box.appendChild(h("div",{class:"note",style:"margin:0",
+      text:"This browser can't do notifications. You'll still see everything when you open the app."}));
+  }else if(isIOS&&!iosStandalone()){
+    box.appendChild(h("div",{class:"note",style:"margin:0",
+      text:"On iPhone, add this app to your home screen first (Share → Add to Home Screen), open it from there, then come back and switch them on."}));
+  }else{
+    box.appendChild(h("div",{class:"note",style:"margin:0",
+      text:"Get a buzz when your opponent reports a score, and when your next fixture opens."}));
+    box.appendChild(h("button",{class:"btn primary wide",style:"margin-top:9px",
+      text:"Turn on notifications",onclick:enablePush}));
+  }
+  return box;
+}
+function waNumber(t){
+  const num=String((t&&t.phone)||"").replace(/[^0-9]/g,"");
+  if(num.length<9) return null;
+  return num.length===10&&num[0]==="0" ? "233"+num.slice(1) : num;
+}
+function waLink(t,msg){
+  const n=waNumber(t); if(!n) return null;
+  return "https://wa.me/"+n+"?text="+encodeURIComponent(msg);
+}
+function sameDay(iso){
+  if(!iso) return false;
+  const d=new Date(iso),n=new Date();
+  return d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth()&&d.getDate()===n.getDate();
+}
+function myJobs(){
+  if(!S.id) return [];
+  const out=[];
+  S.matches.forEach(m=>{
+    if(m.status==="final"||m.status==="void") return;
+    if(!m.home||!m.away) return;
+    if(m.home!==S.id&&m.away!==S.id) return;
+    const reps=reportsFor(m.id),mine=reps.find(r=>r.team_id===S.id),
+          theirs=reps.find(r=>r.team_id!==S.id),
+          opp=teamOf(m.home===S.id?m.away:m.home);
+    const dl=deadline(m),left=dl?dl-Date.now():null;
+    if(theirs&&!mine)
+      out.push({m:m,kind:"confirm",opp:opp,
+        text:(opp?opp.team:"Your opponent")+" reported "+theirs.h+" – "+theirs.a+". Send yours to settle it."});
+    else if(mine&&!theirs)
+      out.push({m:m,kind:"nudge",opp:opp,
+        text:"You reported. Waiting on "+(opp?opp.team:"your opponent")+"."});
+    else if(!mine&&!theirs){
+      if(!locked(m))
+        out.push({m:m,kind:"play",opp:opp,
+          text:"Your match with "+(opp?opp.team:"your opponent")+" is due. Play it and report."});
+      else if(sameDay(m.kick))
+        out.push({m:m,kind:"today",opp:opp,
+          text:"You play "+(opp?opp.team:"your opponent")+" today at "+when(m.kick).split(" at ").pop()+"."});
+    }
+    if(left!=null&&left>0&&left<6*3600000&&!mine&&!locked(m))
+      out.push({m:m,kind:"soon",opp:opp,
+        text:dueText(m).replace("Report within","Only")+" left to report against "+(opp?opp.team:"your opponent")+"."});
+  });
+  const rank={confirm:0,play:1,soon:2,today:3,nudge:4};
+  return out.sort((a,b)=>rank[a.kind]-rank[b.kind]);
+}
+function adminJobs(){
+  if(!isAdmin()) return [];
+  const out=[];
+  waitingTeams().forEach(t=>out.push({kind:"approve",team:t,text:t.team+" is waiting to be let in."}));
+  S.matches.forEach(m=>{
+    if(m.status==="final"||m.status==="void"||!m.home||!m.away) return;
+    const reps=reportsFor(m.id);
+    if(reps.length>1&&!(reps[0].h===reps[1].h&&reps[0].a===reps[1].a))
+      out.push({m:m,kind:"dispute",text:teamName(m.home)+" v "+teamName(m.away)+" — the reports disagree."});
+    else if(reps.length>1)
+      out.push({m:m,kind:"tie",text:teamName(m.home)+" v "+teamName(m.away)+" — both said a draw, needs you."});
+    else if(!reps.length&&deadline(m)&&Date.now()>deadline(m)&&m.stage==="ko")
+      out.push({m:m,kind:"noshow",text:teamName(m.home)+" v "+teamName(m.away)+" — nobody reported, knockout."});
+  });
+  return out;
+}
+function jobsBanner(){
+  const jobs=myJobs(),adm=adminJobs();
+  if(!jobs.length&&!adm.length) return null;
+  const box=h("div",{class:"card",style:"border-color:var(--accent);border-width:2px"});
+  box.appendChild(h("div",{style:"display:flex;align-items:center;gap:7px;margin-bottom:6px"},
+    h("span",{class:"pill live"},h("i",{class:"blink"}),"NEEDS YOU"),
+    h("span",{style:"font-size:12px;color:var(--muted)",
+      text:(jobs.length+adm.length)+" thing"+((jobs.length+adm.length)===1?"":"s")+" waiting"})));
+  jobs.slice(0,3).forEach(j=>{
+    const row=h("div",{style:"padding:7px 0;border-top:1px solid var(--line)"});
+    row.appendChild(h("div",{style:"font-size:13.5px",text:j.text}));
+    const btns=h("div",{class:"btnrow",style:"margin-top:6px"});
+    if((j.kind==="confirm"||j.kind==="play"||j.kind==="soon")&&!locked(j.m))
+      btns.appendChild(h("button",{class:"btn sm primary",text:"Report now",onclick:()=>openReport(j.m)}));
+    if(j.kind==="nudge"){
+      const link=waLink(j.opp,"I have reported our "+cfg().name+" match in the app. Open "
+        +location.origin+location.pathname+"#"+S.cupCode+" and confirm the score so it settles.");
+      if(link) btns.appendChild(h("a",{class:"btn sm primary",style:"text-decoration:none",href:link,
+        target:"_blank",rel:"noopener noreferrer",text:"Nudge "+(j.opp?j.opp.team:"them")}));
+    }
+    if(j.kind==="play"&&!locked(j.m)){
+      const link=waLink(j.opp,"Our "+cfg().name+" match is due. What time can you play?");
+      if(link) btns.appendChild(h("a",{class:"btn sm",style:"text-decoration:none",href:link,
+        target:"_blank",rel:"noopener noreferrer",text:"Message"}));
+    }
+    if(btns.childNodes.length) row.appendChild(btns);
+    box.appendChild(row);
+  });
+  adm.slice(0,3).forEach(j=>{
+    const row=h("div",{style:"padding:7px 0;border-top:1px solid var(--line)"});
+    row.appendChild(h("div",{style:"font-size:13.5px",text:j.text}));
+    const btns=h("div",{class:"btnrow",style:"margin-top:6px"});
+    if(j.kind==="approve"){
+      btns.appendChild(h("button",{class:"btn sm primary",text:"Let in",
+        onclick:()=>act("admin_approve_team",{p_cup:S.cup,p_pin:S.adminPin,p_team:j.team.id,p_ok:true},j.team.team+" is in")}));
+    }else{
+      btns.appendChild(h("button",{class:"btn sm",text:"Open fixtures",onclick:()=>setTab("fixtures")}));
+      const a=teamOf(j.m.home),b=teamOf(j.m.away);
+      [a,b].forEach(t=>{const link=waLink(t,"About your "+cfg().name+" match — can you check the score you reported?");
+        if(link) btns.appendChild(h("a",{class:"btn sm",style:"text-decoration:none",href:link,target:"_blank",
+          rel:"noopener noreferrer",text:"Remind "+t.team}));});
+    }
+    row.appendChild(btns);
+    box.appendChild(row);
+  });
+  return box;
+}
+function paidCount(){return okTeams().filter(t=>t.paid).length}
+function pot(){return paidCount()*Number(cfg().fee||0)}
+function myMatches(){return S.matches.filter(m=>m.home===S.id||m.away===S.id)}
+function reportsFor(mid){return S.reports.filter(r=>r.match_id===mid)}
+function tableFor(ids,ms){
+  const rows=okTeams().filter(t=>ids.indexOf(t.id)>-1).map(t=>({id:t.id,team:t.team,p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0}));
+  const by={};rows.forEach(r=>by[r.id]=r);
+  ms.filter(m=>m.status==="final"&&by[m.home]&&by[m.away]).forEach(m=>{
+    const a=by[m.home],b=by[m.away],x=+m.home_score,y=+m.away_score;
+    a.p++;b.p++;a.gf+=x;a.ga+=y;b.gf+=y;b.ga+=x;
+    if(x>y){a.w++;b.l++;a.pts+=3}else if(y>x){b.w++;a.l++;b.pts+=3}else{a.d++;b.d++;a.pts++;b.pts++}
+  });
+  return rows.sort((p,q)=>q.pts-p.pts||(q.gf-q.ga)-(p.gf-p.ga)||q.gf-p.gf||p.team.localeCompare(q.team));
+}
+function groupCount(){
+  const gs=S.teams.map(t=>t.grp).filter(g=>g!=null&&g>=0);
+  return gs.length?Math.max.apply(null,gs)+1:0;
+}
+function groupLetter(i){return String.fromCharCode(65+i)}
+function groupTeams(gi){return okTeams().filter(t=>t.grp===gi).map(t=>t.id)}
+function groupTable(gi){return tableFor(groupTeams(gi),S.matches.filter(m=>m.stage==="group"))}
+function groupDone(gi){
+  const ids=groupTeams(gi);
+  const ms=S.matches.filter(m=>m.stage==="group"&&ids.indexOf(m.home)>-1);
+  return ms.length>0&&ms.every(m=>m.status==="final");
+}
+function standings(){
+  const rows=okTeams().map(t=>({id:t.id,team:t.team,p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0}));
+  const by={};rows.forEach(r=>by[r.id]=r);
+  S.matches.filter(m=>m.status==="final"&&by[m.home]&&by[m.away]).forEach(m=>{
+    const a=by[m.home],b=by[m.away],x=+m.home_score,y=+m.away_score;
+    a.p++;b.p++;a.gf+=x;a.ga+=y;b.gf+=y;b.ga+=x;
+    if(x>y){a.w++;b.l++;a.pts+=3}else if(y>x){b.w++;a.l++;b.pts+=3}else{a.d++;b.d++;a.pts++;b.pts++}
+  });
+  return rows.sort((p,q)=>q.pts-p.pts||(q.gf-q.ga)-(p.gf-p.ga)||q.gf-p.gf||p.team.localeCompare(q.team));
+}
+function nextMatch(){
+  return S.matches.filter(m=>m.status!=="final")
+    .sort((a,b)=>String(a.kick||"~").localeCompare(String(b.kick||"~")))[0]||null;
+}
+function cleanErr(e){
+  let m=(e&&(e.message||e.error_description))||"Something went wrong";
+  m=m.replace(/^.*?\bERROR:\s*/i,"").replace(/\s*\(SQLSTATE.*\)$/,"");
+  return m.length>120?m.slice(0,120)+"…":m;
+}
+async function rpc(fn,args){
+  if(!sb) {toast("Not connected to the database");return {ok:false}}
+  const {data,error}=await sb.rpc(fn,args||{});
+  if(error){toast(cleanErr(error));return {ok:false,error:error}}
+  return {ok:true,data:data};
+}
+async function refresh(force){
+  if(!sb) return;
+  const {data,error}=await sb.rpc("cup_state",{p_cup:S.cup});
+  if(error){S.err=cleanErr(error);S.loaded=true;renderAll(force);return}
+  S.err=null;S.loaded=true;
+  const d=data||{};
+  if(!d.config){ toast("That tournament is no longer available"); showPicker(); return; }
+  S.cfg=Object.assign({},DEFAULT_CFG,d.config);
+  S.teams=d.teams||[];S.matches=d.matches||[];S.lives=d.lives||[];S.reports=d.reports||[];
+  S.archives=d.archives||[];
+  if(S.id&&!myTeam()){S.id=null;S.pin=null;saveMe();}
+  renderAll(force);
+}
+async function act(fn,args,okMsg){
+  const r=await rpc(fn,args);
+  if(r.ok){ if(okMsg) toast(okMsg); await refresh(true); }
+  return r.ok;
+}
+
+/* ================= HOME ================= */
+function renderHome(){
+  const p=clear($("#p-home")),c=cfg();
+  if(!sb){
+    p.appendChild(h("div",{class:"banner bad"},"Not connected. Open config.js and paste your Supabase URL and anon key."));
+    p.appendChild(h("div",{class:"card"},
+      h("h2",{text:"Finish the setup",style:"font-size:19px;margin-bottom:6px"}),
+      h("div",{class:"note",text:"1. Create a free project at supabase.com"}),
+      h("div",{class:"note",text:"2. SQL Editor → paste schema.sql → Run"}),
+      h("div",{class:"note",text:"3. Project Settings → API → copy the Project URL and the anon public key"}),
+      h("div",{class:"note",text:"4. Put both into config.js and deploy again"})
+    ));
+    return;
+  }
+  if(S.err) p.appendChild(h("div",{class:"banner bad"},"Database says: "+S.err));
+  if(!S.loaded) p.appendChild(h("div",{class:"banner info"},"Loading the cup…"));
+
+  const jb=jobsBanner(); if(jb) p.appendChild(jb);
+  p.appendChild(h("div",{class:"tiles"},
+    h("div",{class:"tile"},h("b",{text:money(pot())}),h("span",{text:"prize pool"})),
+    h("div",{class:"tile"},h("b",{text:okTeams().length+"/"+c.slots}),h("span",{text:"slots filled"})),
+    h("div",{class:"tile"},h("b",{text:money(c.fee)}),h("span",{text:"entry fee"}))
+  ));
+
+  if(S.lives.length){
+    p.appendChild(h("div",{class:"sec"},"Live right now"));
+    S.lives.slice(0,2).forEach(l=>p.appendChild(liveCard(l)));
+  }
+
+  p.appendChild(h("div",{class:"sec"},"The cup"));
+  const box=h("div",{class:"card"});
+  box.appendChild(h("div",{style:"display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px"},
+    h("h2",{text:c.name,style:"font-size:21px"}),
+    h("span",{class:"pill "+(c.is_open?"open":"shut"),text:c.is_open?"Registration open":"Registration closed"})));
+  box.appendChild(h("div",{class:"note",text:(FORMAT_LABEL[c.format]||c.format)
+    +(c.format==="groups"?" · groups of "+c.group_size+", top "+c.advance_n+" advance":"")
+    +" · "+c.match_len+" · minimum "+c.squad_min+" players"}));
+  if(c.starts) box.appendChild(h("div",{class:"note",text:"First round "+when(c.starts)}));
+  if(c.report_hours>0) box.appendChild(h("div",{class:"note",
+    text:"Results must be reported within "+c.report_hours+" hours of kick-off"}));
+  if(c.is_open&&c.reg_closes) box.appendChild(h("div",{class:"note",
+    text:"Registration closes "+when(c.reg_closes)+" · "+countdown(c.reg_closes)
+      +(c.auto_start?" · the draw happens by itself":"")}));
+  if(!c.is_open&&!S.matches.length&&c.auto_start) box.appendChild(h("div",{class:"note",
+    text:"Registration is closed. The fixtures are drawn the moment anyone opens the app."}));
+  const sp=Array.isArray(c.split)?c.split:[50,30,20];
+  box.appendChild(h("div",{class:"note",text:"Payout "+sp[0]+"/"+sp[1]+"/"+sp[2]+"% → "+money(Math.round(pot()*sp[0]/100))+" for the winner"}));
+  if(c.pay) box.appendChild(h("div",{class:"note",text:"Pay entry to: "+c.pay}));
+  p.appendChild(box);
+
+  const nm=nextMatch();
+  if(nm){p.appendChild(h("div",{class:"sec"},"Next up"));p.appendChild(fixtureCard(nm));}
+
+  if(c.format==="groups"&&groupCount()){
+    const adv=Math.max(1,+c.advance_n||2);
+    p.appendChild(h("div",{class:"sec"},"Groups"));
+    for(let gi=0;gi<groupCount();gi++){
+      const rows=groupTable(gi),done=groupDone(gi);
+      const card=h("div",{class:"card"});
+      card.appendChild(h("div",{style:"display:flex;align-items:center;gap:8px;margin-bottom:6px"},
+        h("h2",{text:"Group "+groupLetter(gi),style:"font-size:18px"}),
+        h("span",{class:"pill "+(done?"paid":"shut"),text:done?"Finished":"In progress"})));
+      card.appendChild(h("div",{class:"scroller"},h("table",null,
+        h("thead",null,h("tr",null,["#","Team","P","W","D","L","GD","Pts"].map(x=>h("th",{text:x})))),
+        h("tbody",null,rows.map((r,i)=>h("tr",null,
+          h("td",{text:String(i+1)}),
+          h("td",{class:"tm"},r.team,i<adv?h("span",{class:"pill paid",style:"margin-left:6px",
+            text:done?"Qualified":"Q spot"}):null),
+          h("td",{text:String(r.p)}),h("td",{text:String(r.w)}),h("td",{text:String(r.d)}),
+          h("td",{text:String(r.l)}),h("td",{text:(r.gf-r.ga>0?"+":"")+(r.gf-r.ga)}),
+          h("td",{class:"pts",text:String(r.pts)})))))));
+      p.appendChild(card);
+    }
+  }
+  const koMs=S.matches.filter(m=>m.stage==="ko");
+  if((c.format==="knockout"||c.format==="groups")&&koMs.length){
+    const last=Math.max.apply(null,koMs.map(m=>m.round));
+    const fin=koMs.filter(m=>m.round===last)[0];
+    const sp2=Array.isArray(c.split)?c.split:[50,30,20];
+    const prize=i=>money(Math.round(pot()*(Number(sp2[i])||0)/100));
+    p.appendChild(h("div",{class:"sec"},fin&&fin.status==="final"?"Final standings":"Where it stands"));
+    const box2=h("div",{class:"card"});
+    if(fin&&fin.status==="final"&&fin.home&&fin.away){
+      const champ=fin.home_score>fin.away_score?fin.home:fin.away;
+      const second=champ===fin.home?fin.away:fin.home;
+      const semis=koMs.filter(m=>m.round===last-1&&m.status==="final"&&m.home&&m.away)
+        .map(m=>m.home_score>m.away_score?m.away:m.home);
+      box2.appendChild(h("div",{class:"rowline"},
+        h("div",{class:"posbox",style:"background:var(--accent-soft);color:var(--accent)",text:"1st"}),
+        h("div",{class:"g1"},h("div",{class:"nm",text:teamName(champ)}),h("div",{class:"sub",text:"Champion"})),
+        h("div",{class:"pct",text:prize(0)})));
+      box2.appendChild(h("div",{class:"rowline"},
+        h("div",{class:"posbox",text:"2nd"}),
+        h("div",{class:"g1"},h("div",{class:"nm",text:teamName(second)}),h("div",{class:"sub",text:"Runner-up"})),
+        h("div",{class:"pct",text:prize(1)})));
+      semis.forEach((id,i)=>box2.appendChild(h("div",{class:"rowline"},
+        h("div",{class:"posbox",text:"3rd"}),
+        h("div",{class:"g1"},h("div",{class:"nm",text:teamName(id)}),
+          h("div",{class:"sub",text:semis.length>1?"Semi-finalist, third prize shared":"Semi-finalist"})),
+        h("div",{class:"pct",text:semis.length>1?money(Math.round(pot()*(Number(sp2[2])||0)/100/semis.length)):prize(2)}))));
+      if(!semis.length) box2.appendChild(h("p",{class:"note",text:"No semi-finals in a bracket this size, so there is no third place."}));
+    }else{
+      const live2=koMs.filter(m=>m.status!=="final"&&m.home&&m.away);
+      const left=new Set();koMs.filter(m=>m.status!=="final").forEach(m=>{if(m.home)left.add(m.home);if(m.away)left.add(m.away)});
+      box2.appendChild(h("div",{class:"note",style:"margin:0",
+        text:left.size+" team"+(left.size===1?"":"s")+" still in. "+live2.length+" match"+(live2.length===1?"":"es")+" left to play."}));
+      box2.appendChild(h("p",{class:"note",text:"The winner of the Final takes "+prize(0)+". Standings appear here once the Final is settled."}));
+    }
+    p.appendChild(box2);
+  }
+  if(c.format!=="knockout"){
+    p.appendChild(h("div",{class:"sec"},"Table"));
+    const rows=standings();
+    if(!rows.length) p.appendChild(h("div",{class:"empty"},h("h3",{text:"No teams yet"}),"Open My team to register the first one."));
+    else p.appendChild(h("div",{class:"card"},h("div",{class:"scroller"},
+      h("table",null,
+        h("thead",null,h("tr",null,["#","Team","P","W","D","L","GD","Pts"].map(x=>h("th",{text:x})))),
+        h("tbody",null,rows.map((r,i)=>h("tr",null,
+          h("td",{text:String(i+1)}),h("td",{class:"tm",text:r.team}),h("td",{text:String(r.p)}),
+          h("td",{text:String(r.w)}),h("td",{text:String(r.d)}),h("td",{text:String(r.l)}),
+          h("td",{text:(r.gf-r.ga>0?"+":"")+(r.gf-r.ga)}),h("td",{class:"pts",text:String(r.pts)})))))
+    )));
+  }
+  const invite=c.name+" · "+(c.format==="knockout"?"knockout":c.format==="groups"?"groups then knockout":"league")
+    +" · entry "+money(c.fee)+" · "+Math.max(0,c.slots-okTeams().length)+" of "+c.slots+" slots left"
+    +(c.pay?" · pay "+c.pay:"")+"\n"+location.origin+location.pathname;
+  p.appendChild(h("button",{class:"btn primary wide",style:"margin-top:10px",text:"Copy invite for WhatsApp",
+    onclick:function(){const b=this;
+      navigator.clipboard.writeText(invite).then(()=>{b.textContent="Copied — paste it in the group";
+        setTimeout(()=>b.textContent="Copy invite for WhatsApp",2200);})
+      .catch(()=>toast("Couldn't copy. Share the link itself instead."));}}));
+
+  p.appendChild(h("div",{class:"sec"},"How it works"));
+  p.appendChild(howItWorksCard(c));
+
+  p.appendChild(h("div",{class:"sec"},"Rules"));
+  p.appendChild(h("div",{class:"card"},h("div",{style:"white-space:pre-wrap",text:c.rules||"No rules set yet."})));
+
+  p.appendChild(h("button",{class:"btn wide",style:"margin-top:12px",text:"Leave this tournament",
+    onclick:()=>{if(confirm("Go back to the tournament list? Your team stays registered."))leaveCup()}}));
+
+  if(S.archives.length){
+    p.appendChild(h("div",{class:"sec"},"Past cups"));
+    S.archives.forEach(a=>{
+      const when=new Date(a.finished_at);
+      p.appendChild(h("button",{class:"row",onclick:()=>openArchive(a)},
+        h("div",{class:"posbox",style:"background:var(--accent-soft);color:var(--accent)",text:"CUP"}),
+        h("div",{style:"min-width:0;flex:1"},
+          h("div",{class:"nm",text:a.name}),
+          h("div",{class:"pv",text:(a.champion?"Won by "+a.champion:"No winner recorded")
+            +" · "+a.team_count+" teams · "+(isNaN(when.getTime())?"":when.toLocaleDateString())})),
+        h("div",{class:"pct",text:(a.currency||"GHS")+" "+Number(a.pot||0).toLocaleString()})));
+    });
+  }
+}
+function podium(){
+  const c=cfg(),ko=S.matches.filter(m=>m.stage==="ko");
+  if(c.format==="league"){
+    const t=standings();
+    return {champion:t[0]?t[0].team:"",runner:t[1]?t[1].team:"",third:t[2]?t[2].team:""};
+  }
+  if(!ko.length) return {champion:"",runner:"",third:""};
+  const last=Math.max.apply(null,ko.map(m=>m.round));
+  const fin=ko.filter(m=>m.round===last)[0];
+  if(!fin||fin.status!=="final"||!fin.home||!fin.away) return {champion:"",runner:"",third:""};
+  const champ=fin.home_score>fin.away_score?fin.home:fin.away;
+  const second=champ===fin.home?fin.away:fin.home;
+  const semis=ko.filter(m=>m.round===last-1&&m.status==="final"&&m.home&&m.away)
+    .map(m=>m.home_score>m.away_score?m.away:m.home).map(teamName);
+  return {champion:teamName(champ),runner:teamName(second),third:semis.join(" & ")};
+}
+async function openArchive(a){
+  const r=await rpc("archive_get",{p_id:a.id});
+  if(!r.ok)return;
+  const snap=r.data||{};
+  const teams=snap.teams||[],ms=snap.matches||[],cf=snap.config||{};
+  const nameOf=id=>{const t=teams.find(t=>t.id===id);return t?t.team:(id?"Unknown team":"To be decided")};
+  const ov=h("div",{class:"overlay",onclick:e=>{if(e.target===ov)document.body.removeChild(ov)}});
+  const sheet=h("div",{class:"sheet"});
+  sheet.appendChild(h("h3",{text:a.name}));
+  const when=new Date(a.finished_at);
+  sheet.appendChild(h("div",{class:"note",style:"margin:0",
+    text:(FORMAT_LABEL[a.format]||a.format)+" · "+a.team_count+" teams · pot "+(a.currency||"GHS")+" "
+      +Number(a.pot||0).toLocaleString()+(isNaN(when.getTime())?"":" · finished "+when.toLocaleDateString())}));
+
+  sheet.appendChild(h("div",{class:"sec"},"Final standings"));
+  const pod=h("div",{class:"card"});
+  [["1st",a.champion,"Champion"],["2nd",a.runner_up,"Runner-up"],["3rd",a.third,"Semi-finalists"]]
+    .forEach(row=>{ if(!row[1])return;
+      pod.appendChild(h("div",{class:"rowline"},
+        h("div",{class:"posbox",style:row[0]==="1st"?"background:var(--accent-soft);color:var(--accent)":null,text:row[0]}),
+        h("div",{class:"g1"},h("div",{class:"nm",text:row[1]}),h("div",{class:"sub",text:row[2]}))));
+    });
+  if(!a.champion) pod.appendChild(h("div",{class:"note",style:"margin:0",text:"This cup was filed before a winner was decided."}));
+  sheet.appendChild(pod);
+
+  const groups=[...new Set(teams.map(t=>t.grp).filter(g=>g!=null))].sort((x,y)=>x-y);
+  if(groups.length){
+    sheet.appendChild(h("div",{class:"sec"},"Group tables"));
+    groups.forEach(gi=>{
+      const ids=teams.filter(t=>t.grp===gi).map(t=>t.id);
+      const rows=ids.map(id=>({id:id,team:nameOf(id),p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0}));
+      const by={};rows.forEach(r=>by[r.id]=r);
+      ms.filter(m=>m.stage==="group"&&m.status==="final"&&by[m.home]&&by[m.away]).forEach(m=>{
+        const x=+m.home_score,y=+m.away_score,A=by[m.home],B=by[m.away];
+        A.p++;B.p++;A.gf+=x;A.ga+=y;B.gf+=y;B.ga+=x;
+        if(x>y){A.w++;B.l++;A.pts+=3}else if(y>x){B.w++;A.l++;B.pts+=3}else{A.d++;B.d++;A.pts++;B.pts++}
+      });
+      rows.sort((u,v)=>v.pts-u.pts||(v.gf-v.ga)-(u.gf-u.ga)||v.gf-u.gf);
+      sheet.appendChild(h("div",{class:"card"},
+        h("h2",{text:"Group "+String.fromCharCode(65+gi),style:"font-size:17px;margin-bottom:5px"}),
+        h("div",{class:"scroller"},h("table",null,
+          h("thead",null,h("tr",null,["#","Team","P","W","D","L","GD","Pts"].map(x=>h("th",{text:x})))),
+          h("tbody",null,rows.map((r,i)=>h("tr",null,
+            h("td",{text:String(i+1)}),h("td",{class:"tm",text:r.team}),h("td",{text:String(r.p)}),
+            h("td",{text:String(r.w)}),h("td",{text:String(r.d)}),h("td",{text:String(r.l)}),
+            h("td",{text:(r.gf-r.ga>0?"+":"")+(r.gf-r.ga)}),h("td",{class:"pts",text:String(r.pts)})))))))); 
+    });
+  }else if((cf.format||a.format)==="league"){
+    sheet.appendChild(h("div",{class:"sec"},"Table"));
+    const rows=teams.map(t=>({id:t.id,team:t.team,p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0}));
+    const by={};rows.forEach(r=>by[r.id]=r);
+    ms.filter(m=>m.status==="final"&&by[m.home]&&by[m.away]).forEach(m=>{
+      const x=+m.home_score,y=+m.away_score,A=by[m.home],B=by[m.away];
+      A.p++;B.p++;A.gf+=x;A.ga+=y;B.gf+=y;B.ga+=x;
+      if(x>y){A.w++;B.l++;A.pts+=3}else if(y>x){B.w++;A.l++;B.pts+=3}else{A.d++;B.d++;A.pts++;B.pts++}
+    });
+    rows.sort((u,v)=>v.pts-u.pts||(v.gf-v.ga)-(u.gf-u.ga)||v.gf-u.gf);
+    sheet.appendChild(h("div",{class:"card"},h("div",{class:"scroller"},h("table",null,
+      h("thead",null,h("tr",null,["#","Team","P","W","D","L","GD","Pts"].map(x=>h("th",{text:x})))),
+      h("tbody",null,rows.map((r,i)=>h("tr",null,
+        h("td",{text:String(i+1)}),h("td",{class:"tm",text:r.team}),h("td",{text:String(r.p)}),
+        h("td",{text:String(r.w)}),h("td",{text:String(r.d)}),h("td",{text:String(r.l)}),
+        h("td",{text:(r.gf-r.ga>0?"+":"")+(r.gf-r.ga)}),h("td",{class:"pts",text:String(r.pts)}))))))));
+  }
+
+  sheet.appendChild(h("div",{class:"sec"},"Every match"));
+  const bag={},order=[];
+  ms.slice().sort((x,y)=>(x.stage===y.stage?0:x.stage==="group"?-1:1)||x.round-y.round).forEach(m=>{
+    const k=m.round_name||("Round "+m.round);
+    if(!bag[k]){bag[k]=[];order.push(k)} bag[k].push(m);});
+  order.forEach(k=>{
+    const card=h("div",{class:"card"});
+    card.appendChild(h("div",{class:"sec",style:"margin:0 0 6px"},k));
+    bag[k].forEach(m=>card.appendChild(h("div",{class:"teams",style:"padding:5px 0"},
+      h("div",{class:"nm",text:nameOf(m.home)}),
+      h("div",{class:"sc",text:m.status==="final"?(m.home_score+" – "+m.away_score):"—"}),
+      h("div",{class:"nm away",text:nameOf(m.away)}))));
+    sheet.appendChild(card);
+  });
+
+  sheet.appendChild(h("div",{class:"sec"},"Squads"));
+  teams.forEach(t=>{
+    const card=h("div",{class:"card"});
+    card.appendChild(h("div",{class:"nm",text:t.team+(t.grp!=null?"  ·  Group "+String.fromCharCode(65+t.grp):"")}));
+    (t.squad||[]).forEach(pl=>card.appendChild(h("div",{class:"sq"},
+      h("div",{class:"posbox",text:pl.pos||"—"}),
+      h("div",{style:"min-width:0;flex:1"},
+        h("div",{class:"pn",text:pl.name}),
+        h("div",{class:"pd",text:[pl.card,pl.club,pl.release?"released "+pl.release:null].filter(Boolean).join(" · ")})),
+      h("div",{class:"rat",text:pl.rating||""}))));
+    if(!(t.squad||[]).length) card.appendChild(h("div",{class:"note",style:"margin:0",text:"No cards registered."}));
+    sheet.appendChild(card);
+  });
+
+  sheet.appendChild(h("button",{class:"btn wide",style:"margin-top:10px",text:"Close",
+    onclick:()=>{if(ov.parentNode)document.body.removeChild(ov)}}));
+  ov.appendChild(sheet);document.body.appendChild(ov);
+  sheet.scrollTop=0;
+}
+
+/* ================= MY TEAM ================= */
+let draft=null,draftFor=null,adminDraft=null;
+function newCard(){return {name:"",card:"Standard",pos:"CF",rating:"",release:"",club:""}}
+let cardDraft=newCard();
+function toLocalInput(iso){
+  const d=new Date(iso); if(isNaN(d.getTime())) return "";
+  const z=v=>String(v).padStart(2,"0");
+  return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())+"T"+z(d.getHours())+":"+z(d.getMinutes());
+}
+function renderSquad(){
+  const p=clear($("#p-squad")),c=cfg(),mine=myTeam();
+  if(!sb){p.appendChild(h("div",{class:"empty"},h("h3",{text:"Not connected"}),"Finish the setup on the Cup tab."));return}
+
+  if(!mine){
+    p.appendChild(h("div",{class:"sec"},"Already registered?"));
+    const rec=h("div",{class:"card"});
+    let pickName=S.teams.length?S.teams[0].team:"",pin="";
+    if(S.teams.length){
+      rec.appendChild(select("Your team",S.teams.map(t=>t.team),pickName,v=>pickName=v));
+      rec.appendChild(field("Your 4-digit PIN","password","",v=>pin=v,"••••"));
+      rec.appendChild(h("button",{class:"btn wide",text:"Open my team",onclick:async()=>{
+        const t=S.teams.find(t=>t.team===pickName); if(!t)return;
+        const r=await rpc("verify_pin",{p_team:t.id,p_pin:pin});
+        if(r.ok&&r.data){S.id=t.id;S.pin=pin;saveMe();draft=null;toast("Welcome back, "+t.team);renderAll();}
+        else if(r.ok) toast("That PIN doesn't match");
+      }}));
+    } else rec.appendChild(h("div",{class:"note",text:"No teams have registered yet. Be the first below."}));
+    p.appendChild(rec);
+  }
+
+  if(!mine&&!c.is_open){
+    p.appendChild(h("div",{class:"empty"},h("h3",{text:"Registration is closed"}),"The admin has closed entries for this cup."));
+    return;
+  }
+  if(!draft||draftFor!==(mine?mine.id:"new")){
+    draft=mine?{team:mine.team,efid:mine.efid,phone:mine.phone,squad:JSON.parse(JSON.stringify(mine.squad||[])),pin:S.pin||""}
+              :{team:"",efid:"",phone:"",squad:[],pin:""};
+    draftFor=mine?mine.id:"new";
+  }
+
+  p.appendChild(h("div",{class:"sec"},mine?"Your registration":"Register your team"));
+  const info=h("div",{class:"card"});
+  if(mine) info.appendChild(h("div",{style:"margin-bottom:9px;display:flex;gap:6px;flex-wrap:wrap"},
+    h("span",{class:"pill "+(mine.approved?"paid":"due"),
+      text:mine.approved?"Approved":"Waiting for the organiser to approve you"}),
+    h("span",{class:"pill "+(mine.paid?"paid":"due"),
+      text:mine.paid?"Entry fee received":"Entry fee "+money(c.fee)+" outstanding"})));
+  if(mine&&!mine.approved) p.appendChild(h("div",{class:"banner warn",
+    style:"margin:0 0 10px"},"You are in the queue. Pay the entry fee and the organiser will let you in. "
+      +"You can keep editing your squad while you wait."));
+  info.appendChild(field("Team name","text",draft.team,v=>draft.team=v,"Kotoko Kings"));
+  info.appendChild(h("div",{class:"two"},
+    field("eFootball ID / in-game name","text",draft.efid,v=>draft.efid=v,"RAY-8821"),
+    field("WhatsApp number","tel",draft.phone,v=>draft.phone=v,"024…")));
+  if(!mine){
+    info.appendChild(field("Choose a 4-digit PIN","password","",v=>draft.pin=v,"••••"));
+    info.appendChild(h("p",{class:"note",text:"This PIN is how you get back into your team on any phone. Write it down."}));
+    if(c.pay) info.appendChild(h("p",{class:"note",text:"Send "+money(c.fee)+" to "+c.pay+" before or just after registering."}));
+  }
+  p.appendChild(info);
+
+  p.appendChild(h("div",{class:"sec"},"Squad — "+draft.squad.length+" card"+(draft.squad.length===1?"":"s")+", minimum "+c.squad_min));
+  const list=h("div",{class:"card"});
+  if(!draft.squad.length) list.appendChild(h("div",{class:"note",text:"No cards yet. Add each player exactly as the card reads in game."}));
+  draft.squad.forEach((pl,i)=>list.appendChild(h("div",{class:"sq"},
+    h("div",{class:"posbox",text:pl.pos||"—"}),
+    h("div",{style:"min-width:0;flex:1"},
+      h("div",{class:"pn",text:pl.name}),
+      h("div",{class:"pd",text:[pl.card,pl.club,pl.release?"released "+pl.release:null].filter(Boolean).join(" · ")})),
+    h("div",{class:"rat",text:pl.rating||""}),
+    h("button",{class:"btn sm danger",text:"✕",onclick:()=>{draft.squad.splice(i,1);renderSquad()}})
+  )));
+  p.appendChild(list);
+
+  const f=cardDraft;
+  const add=h("div",{class:"card"});
+  add.appendChild(h("div",{class:"sec",style:"margin:0 0 8px"},"Add a player card"));
+  add.appendChild(field("Player name","text",f.name,v=>f.name=v,"Mbappé"));
+  add.appendChild(h("div",{class:"two"},select("Card type",CARD_TYPES,f.card,v=>f.card=v),select("Position",POSITIONS,f.pos,v=>f.pos=v)));
+  add.appendChild(h("div",{class:"two"},field("Card release date","date",f.release,v=>f.release=v),field("Overall rating","number",f.rating,v=>f.rating=v,"99")));
+  add.appendChild(field("Club / national team","text",f.club,v=>f.club=v,"Real Madrid"));
+  add.appendChild(h("button",{class:"btn primary wide",text:"Add card to squad",onclick:()=>{
+    if(!f.name.trim()){toast("Give the player a name first");return}
+    draft.squad.push({name:f.name.trim(),card:f.card,pos:f.pos,rating:f.rating,release:f.release,club:f.club.trim()});
+    cardDraft=newCard();renderSquad();toast("Card added");
+  }}));
+  p.appendChild(add);
+
+  p.appendChild(h("button",{class:"btn primary wide",style:"padding:13px",
+    text:mine?"Save my registration":"Submit registration",onclick:submitTeam}));
+  if(mine) p.appendChild(h("button",{class:"btn danger wide",style:"margin-top:8px",text:"Withdraw from the cup",onclick:async()=>{
+    if(!confirm("Withdraw "+mine.team+" from this cup?"))return;
+    if(await act("withdraw_team",{p_team:S.id,p_pin:S.pin},"Withdrawn")){S.id=null;S.pin=null;draft=null;saveMe();renderAll();}
+  }}));
+
+  const pc=pushCard(); if(pc){ p.appendChild(h("div",{class:"sec"},"Alerts")); p.appendChild(pc); }
+
+  if(myMatches().length){
+    p.appendChild(h("div",{class:"sec"},"Your fixtures"));
+    myMatches().forEach(m=>p.appendChild(fixtureCard(m)));
+  }
+}
+async function submitTeam(){
+  if(!draft.team.trim()){toast("Your team needs a name");return}
+  const mine=myTeam();
+  if(mine){
+    await act("update_team",{p_team:S.id,p_pin:S.pin,p_name:draft.team.trim(),p_efid:draft.efid,
+      p_phone:draft.phone,p_squad:draft.squad},"Registration updated");
+    draft=null;
+  }else{
+    if((draft.pin||"").length<4){toast("Choose a PIN of at least 4 digits");return}
+    const r=await rpc("register_team",{p_cup:S.cup,p_team:draft.team.trim(),p_efid:draft.efid,p_phone:draft.phone,
+      p_pin:draft.pin,p_squad:draft.squad});
+    if(r.ok){S.id=r.data;S.pin=draft.pin;saveMe();draft=null;toast("You're in. Pay the entry fee to be confirmed.");await refresh();}
+  }
+}
+
+/* ================= FIXTURES ================= */
+function fixtureCard(m){
+  const reps=reportsFor(m.id),live=S.lives.find(l=>l.match_id===m.id);
+  const mine=reps.find(r=>r.team_id===S.id);
+  const box=h("div",{class:"fx"+(live?" livefx":"")});
+  box.appendChild(h("div",{class:"head"},
+    h("span",{text:m.round_name||("Round "+m.round)}),h("span",{text:"·"}),h("span",{text:when(m.kick)}),
+    (m.status==="scheduled"&&!locked(m)&&deadline(m))?h("span",{text:"· "+dueText(m),
+      style:(deadline(m)-Date.now()<=0?"color:var(--bad)":"")}):null,
+    (m.status==="scheduled"&&locked(m))?h("span",{text:"· not yet",style:"color:var(--muted)"}):null,
+    live?h("span",{class:"pill live",style:"margin-left:auto"},h("i",{class:"blink"}),"LIVE")
+        :(m.status==="final"?h("span",{class:"pill shut",style:"margin-left:auto",text:"Full time"}):null)));
+  const lvm=liveOf(m.id);
+  box.appendChild(h("div",{class:"teams"},
+    h("div",{class:"nm"},tapTeam(m.home)||teamName(m.home)),
+    h("div",{class:"sc"+(lvm?" livescore":""),text:lvm?(lvm.score_h+" – "+lvm.score_a):scoreText(m)}),
+    h("div",{class:"nm away"},tapTeam(m.away)||teamName(m.away))));
+  if(lvm&&lvm.note) box.appendChild(h("div",{class:"note",style:"margin:4px 0 0",text:lvm.note}));
+  const foot=h("div",{class:"foot"});
+  if(m.status!=="final"&&reps.length===1){
+    const r=reps[0],other=r.team_id===m.home?m.away:m.home;
+    foot.appendChild(h("span",{text:teamName(r.team_id)+" reported "+r.h+" – "+r.a+". Waiting for "+teamName(other)+"."}));
+  }else if(m.status!=="final"&&reps.length>1){
+    const a=reps[0],b=reps[1];
+    if(a.h===b.h&&a.a===b.a)
+      foot.appendChild(h("span",{class:"warnrow",text:"Both said "+a.h+" – "+a.a+". A knockout match can't end level, so the admin has to settle it."}));
+    else
+      foot.appendChild(h("span",{class:"warnrow",text:"The two reports disagree. "+teamName(a.team_id)+" says "+a.h+" – "+a.a+", "+teamName(b.team_id)+" says "+b.h+" – "+b.a+"."}));
+  }else if(m.status==="final"&&reps.length>1){
+    foot.appendChild(h("span",{class:"okrow",text:"Confirmed automatically — both teams reported the same score."}));
+  }else if(m.status==="final"&&reps.length===1){
+    const dl=deadline(m),late=dl&&Date.now()>dl;
+    foot.appendChild(h("span",{class:"okrow",text:late
+      ?("Accepted after the deadline — "+teamName(reps[0].team_id)+" reported, the other team never did.")
+      :("Settled by the admin from "+teamName(reps[0].team_id)+"'s report.")}));
+  }else if(m.status==="void"){
+    foot.appendChild(h("span",{class:"warnrow",text:"Voided — neither team reported before the deadline. No points awarded."}));
+  }else if(m.status==="scheduled"&&!reps.length&&deadline(m)&&deadline(m)-Date.now()<=0&&m.stage==="ko"){
+    foot.appendChild(h("span",{class:"warnrow",text:"Nobody reported and this is a knockout, so it needs your decision."}));
+  }
+  reps.forEach(r=>{const u=safeUrl(r.proof);
+    if(u) foot.appendChild(h("a",{class:"proof",href:u,target:"_blank",rel:"noopener noreferrer",
+      text:teamName(r.team_id)+"'s screenshot"}));});
+  const amIn=S.id&&(m.home===S.id||m.away===S.id);
+  if(amIn&&m.status==="scheduled"&&locked(m)&&m.home&&m.away)
+    foot.appendChild(h("span",{text:"Locked until "+when(m.kick)+". One fixture a day — this one opens on its day."}));
+  if(amIn&&m.status!=="final"&&m.status!=="void"&&m.home&&m.away){
+    if(!locked(m)){
+      foot.appendChild(h("button",{class:"btn sm primary",text:mine?"Change my report":"Report score",onclick:()=>openReport(m)}));
+      foot.appendChild(h("button",{class:"btn sm",text:"Go live",onclick:()=>{S.tab="live";renderAll();}}));
+    }
+    if(!locked(m)){
+      const opp=teamOf(m.home===S.id?m.away:m.home);
+      const waiting=mine&&!reps.find(r=>r.team_id!==S.id);
+      const link=waLink(opp, waiting
+        ? ("I have reported our "+cfg().name+" match. Open "+location.origin+location.pathname+"#"+S.cupCode
+           +" and confirm the score so it settles.")
+        : ("Hi "+(opp?opp.team:"")+", "+cfg().name+" — when do you want to play our match?"));
+      if(link) foot.appendChild(h("a",{class:"btn sm"+(waiting?" primary":""),style:"text-decoration:none",
+        href:link,target:"_blank",rel:"noopener noreferrer",
+        text:(waiting?"Nudge ":"Message ")+(opp?opp.team:"")}));
+    }
+  }
+  if(isAdmin()&&m.home&&m.away){
+    if(m.status!=="final") reps.forEach(r=>foot.appendChild(
+      h("button",{class:"btn sm primary",text:"Use "+r.h+"–"+r.a,onclick:()=>finalise(m,r.h,r.a)})));
+    foot.appendChild(h("button",{class:"btn sm",text:"Set score",onclick:()=>{
+      const v=prompt("Final score as home-away, e.g. 3-1",m.status==="final"?m.home_score+"-"+m.away_score:"");
+      if(!v)return;const q=v.split(/[-:]/),x=parseInt(q[0],10),y=parseInt(q[1],10);
+      if(isNaN(x)||isNaN(y)){toast("Write it as 3-1");return}finalise(m,x,y);
+    }}));
+  }
+  if(foot.childNodes.length) box.appendChild(foot);
+  return box;
+}
+let fxFilter="all";
+function renderFixtures(){
+  const p=clear($("#p-fixtures"));
+  const jb=jobsBanner(); if(jb) p.appendChild(jb);
+  if(S.matches.length){
+    const row=h("div",{class:"filters2"});
+    [["all","All"],["live","Live"],["todo","To play"],["done","Finished"],["mine","My matches"]]
+      .forEach(f=>{
+        const c=h("button",{class:"chip",text:f[1],onclick:()=>{fxFilter=f[0];renderFixtures()}});
+        c.setAttribute("aria-pressed",fxFilter===f[0]?"true":"false");
+        row.appendChild(c);
+      });
+    p.appendChild(row);
+  }
+  if(!S.matches.length){
+    p.appendChild(h("div",{class:"empty"},h("h3",{text:"No fixtures yet"}),
+      isAdmin()?"Open Admin and tap Generate fixtures once teams have registered."
+               :"The admin draws the schedule once registration closes."));
+    return;
+  }
+  const pass=m=>fxFilter==="all"||(fxFilter==="live"&&liveOf(m.id))
+    ||(fxFilter==="todo"&&m.status==="scheduled")||(fxFilter==="done"&&(m.status==="final"||m.status==="void"))
+    ||(fxFilter==="mine"&&S.id&&(m.home===S.id||m.away===S.id));
+  const list=S.matches.filter(pass);
+  if(!list.length){p.appendChild(h("div",{class:"empty"},"Nothing under that filter."));return}
+  const order=[],bag={};
+  list.slice().sort((a,b)=>(a.stage===b.stage?0:a.stage==="group"?-1:1)||a.round-b.round)
+    .forEach(m=>{const k=m.round_name||("Round "+m.round);
+      if(!bag[k]){bag[k]=[];order.push(k)} bag[k].push(m);});
+  order.forEach(k=>{
+    p.appendChild(h("div",{class:"sec"},k));
+    bag[k].forEach(m=>p.appendChild(fixtureCard(m)));
+  });
+}
+async function shrink(file){
+  try{
+    const img=await createImageBitmap(file);
+    const max=1280,sc=Math.min(1,max/Math.max(img.width,img.height));
+    const c=document.createElement("canvas");
+    c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",0.82));
+    return blob||file;
+  }catch(e){return file}
+}
+function openReport(m){
+  const mine=reportsFor(m.id).find(r=>r.team_id===S.id);
+  let hs=mine?String(mine.h):"",as=mine?String(mine.a):"",file=null,busy=false;
+  const ov=h("div",{class:"overlay",onclick:e=>{if(e.target===ov)document.body.removeChild(ov)}});
+  const sheet=h("div",{class:"sheet"});
+  sheet.appendChild(h("h3",{text:"Report the score"}));
+  sheet.appendChild(h("div",{class:"note",style:"margin:0",text:m.round_name||("Round "+m.round)}));
+
+  const hIn=h("input",{type:"number",inputmode:"numeric",value:hs,min:"0",max:"99"});
+  const aIn=h("input",{type:"number",inputmode:"numeric",value:as,min:"0",max:"99"});
+  hIn.addEventListener("input",()=>hs=hIn.value);
+  aIn.addEventListener("input",()=>as=aIn.value);
+  sheet.appendChild(h("div",{class:"scorebox"},
+    h("div",{class:"tn",text:teamName(m.home)}),hIn,
+    h("div",{style:"color:var(--muted)",text:"–"}),aIn,
+    h("div",{class:"tn r",text:teamName(m.away)})));
+
+  let ph=mine&&mine.pens_h!=null?String(mine.pens_h):"",pa=mine&&mine.pens_a!=null?String(mine.pens_a):"";
+  const phIn=h("input",{type:"number",inputmode:"numeric",value:ph,min:"0",max:"99"});
+  const paIn=h("input",{type:"number",inputmode:"numeric",value:pa,min:"0",max:"99"});
+  phIn.addEventListener("input",()=>ph=phIn.value);
+  paIn.addEventListener("input",()=>pa=paIn.value);
+  const pensWrap=h("div",null,
+    h("div",{class:"note",style:"margin:4px 0 0",text:"Level after extra time? Put the penalty shootout here."}),
+    h("div",{class:"scorebox"},h("div",{class:"tn",text:"Penalties"}),phIn,
+      h("div",{style:"color:var(--muted)",text:"–"}),paIn,h("div",{class:"tn r",text:""})));
+  const isKO=(m.stage==="ko"||m.next_id);
+  function syncPens(){pensWrap.style.display=(isKO&&hs!==""&&as!==""&&hs===as)?"block":"none"}
+  hIn.addEventListener("input",syncPens);aIn.addEventListener("input",syncPens);
+  sheet.appendChild(pensWrap);syncPens();
+
+  const pick=h("input",{type:"file",accept:"image/*",style:"display:none",id:"proofPick"});
+  const label=h("label",{class:"filebtn",for:"proofPick",text:"Tap to add your result screenshot"});
+  const prev=h("div");
+  pick.addEventListener("change",async()=>{
+    const f=pick.files&&pick.files[0]; if(!f)return;
+    file=await shrink(f);
+    label.textContent="Screenshot attached — tap to change";
+    clear(prev).appendChild(h("img",{class:"thumb",src:URL.createObjectURL(file),alt:"Your screenshot"}));
+  });
+  sheet.appendChild(pick);sheet.appendChild(label);sheet.appendChild(prev);
+  if(mine&&safeUrl(mine.proof)&&!file)
+    sheet.appendChild(h("div",{class:"note",text:"You already sent a screenshot. Attaching a new one replaces it."}));
+
+  sheet.appendChild(h("p",{class:"note",
+    text:"When both teams send the same score, the app settles the match by itself. If the two of you disagree, it goes to the admin with both screenshots."}));
+
+  const send=h("button",{class:"btn primary wide",style:"margin-top:10px",text:"Submit result"});
+  send.addEventListener("click",async()=>{
+    if(busy)return;
+    const x=parseInt(hs,10),y=parseInt(as,10);
+    if(isNaN(x)||isNaN(y)){toast("Fill in both boxes");return}
+    busy=true;send.textContent="Sending…";send.disabled=true;
+    let url="";
+    if(file&&sb){
+      const path=m.id+"/"+S.id+"-"+Date.now()+".jpg";
+      const up=await sb.storage.from("proof").upload(path,file,{contentType:"image/jpeg",upsert:true});
+      if(up.error){toast("The screenshot wouldn't upload, sending the score only");}
+      else{const pu=sb.storage.from("proof").getPublicUrl(path);url=(pu&&pu.data&&pu.data.publicUrl)||"";}
+    }
+    const pX=parseInt(ph,10),pY=parseInt(pa,10);
+    const r=await rpc("report_score",{p_team:S.id,p_pin:S.pin,p_match:m.id,p_h:x,p_a:y,p_proof:url,
+      p_ph:isNaN(pX)?null:pX,p_pa:isNaN(pY)?null:pY});
+    busy=false;send.disabled=false;send.textContent="Submit result";
+    if(!r.ok)return;
+    if(ov.parentNode)document.body.removeChild(ov);
+    const msg={confirmed:"Both of you agree — result confirmed.",
+               waiting:"Sent. Waiting for the other team to report.",
+               mismatch:"Your scores don't match. The admin will settle it.",
+               draw:"A knockout match can't end level. Add the penalty shootout, or the admin settles it."}[r.data]||"Sent.";
+    toast(msg);
+    await refresh(true);
+  });
+  sheet.appendChild(send);
+  sheet.appendChild(h("button",{class:"btn wide",style:"margin-top:8px",text:"Cancel",
+    onclick:()=>{if(ov.parentNode)document.body.removeChild(ov)}}));
+  ov.appendChild(sheet);document.body.appendChild(ov);
+  setTimeout(()=>hIn.focus(),50);
+}
+async function finalise(m,x,y){
+  const list=JSON.parse(JSON.stringify(S.matches));
+  const t=list.find(z=>z.id===m.id);
+  t.home_score=x;t.away_score=y;t.status="final";
+  if(cfg().format==="knockout"&&t.next_id){
+    const w=x>y?t.home:(y>x?t.away:null);
+    if(!w){toast("A knockout match can't end level");return}
+    const nx=list.find(z=>z.id===t.next_id);
+    if(nx){ if(t.slot===1) nx.away=w; else nx.home=w; }
+  }
+  await act("admin_save_matches",{p_cup:S.cup,p_pin:S.adminPin,p_matches:list},"Result confirmed");
+}
+
+/* ================= LIVE ================= */
+function liveCard(l){
+  const m=S.matches.find(x=>x.id===l.match_id),url=safeUrl(l.url);
+  const box=h("div",{class:"livecard"});
+  box.appendChild(h("div",{style:"display:flex;align-items:center;gap:8px;margin-bottom:5px"},
+    h("span",{class:"pill live"},h("i",{class:"blink"}),"LIVE"),
+    h("span",{style:"font-size:12px;color:var(--muted)",text:l.platform||"Stream"})));
+  box.appendChild(h("div",{class:"t",text:m?teamName(m.home)+"  v  "+teamName(m.away):teamName(l.team_id)}));
+  box.appendChild(h("div",{style:"font-family:var(--fd);font-size:30px;margin:4px 0 2px;font-variant-numeric:tabular-nums",
+    text:l.score_h+" – "+l.score_a}));
+  if(l.note) box.appendChild(h("div",{class:"note",style:"margin:0",text:l.note}));
+  if(l.title) box.appendChild(h("div",{class:"note",text:l.title}));
+  if(l.team_id===S.id){
+    let hs=l.score_h,as=l.score_a;
+    const show=h("div",{style:"font-family:var(--fd);font-size:22px;min-width:64px;text-align:center",
+      text:hs+" – "+as});
+    const bump=(which,by)=>{if(which==="h")hs=Math.max(0,hs+by);else as=Math.max(0,as+by);
+      show.textContent=hs+" – "+as;};
+    box.appendChild(h("div",{style:"display:flex;gap:6px;align-items:center;margin-top:9px;flex-wrap:wrap"},
+      h("button",{class:"btn sm",text:"−",onclick:()=>bump("h",-1)}),
+      h("button",{class:"btn sm",text:"＋ home",onclick:()=>bump("h",1)}),
+      show,
+      h("button",{class:"btn sm",text:"away ＋",onclick:()=>bump("a",1)}),
+      h("button",{class:"btn sm",text:"−",onclick:()=>bump("a",-1)})));
+    box.appendChild(h("button",{class:"btn primary wide",style:"margin-top:8px",text:"Update the live score",
+      onclick:()=>act("live_score",{p_team:S.id,p_pin:S.pin,p_h:hs,p_a:as,p_note:""},"Live score updated")}));
+  }
+  if(url) box.appendChild(h("a",{class:"watch",href:url,target:"_blank",rel:"noopener noreferrer",text:"Watch the stream"}));
+  else box.appendChild(h("div",{class:"note",text:"No stream link posted — this match is being played right now."}));
+  if(l.team_id===S.id) box.appendChild(h("button",{class:"btn sm",style:"margin-top:8px",text:"End live",
+    onclick:()=>act("end_live",{p_team:S.id,p_pin:S.pin},"Live ended")}));
+  return box;
+}
+function renderLive(){
+  const p=clear($("#p-live"));
+  p.appendChild(h("div",{class:"sec"},"Live matches"));
+  if(!S.lives.length) p.appendChild(h("div",{class:"empty"},h("h3",{text:"Nobody is live"}),
+    "When a player starts a match and posts a stream link, it shows here for everyone."));
+  else S.lives.forEach(l=>p.appendChild(liveCard(l)));
+
+  p.appendChild(h("div",{class:"sec"},"Go live yourself"));
+  const box=h("div",{class:"card"});
+  const mine=myMatches().filter(m=>m.status!=="final"&&!locked(m));
+  if(!myTeam()) box.appendChild(h("div",{class:"note",text:"Register your team first, then you can stream your fixtures."}));
+  else if(!mine.length) box.appendChild(h("div",{class:"note",text:"You have no upcoming fixtures to stream yet."}));
+  else{
+    box.appendChild(h("div",{class:"note",style:"margin:0 0 9px",
+      text:"Start a screen broadcast from your phone to YouTube, Twitch or Kick, copy the watch link, and paste it here."}));
+    const labels=mine.map(m=>teamName(m.home)+" v "+teamName(m.away));
+    let pick=mine[0].id,url="",title="";
+    box.appendChild(select("Which match",labels,labels[0],v=>{const i=labels.indexOf(v);if(i>-1)pick=mine[i].id}));
+    box.appendChild(field("Stream link (https://…)","url","",v=>url=v,"https://youtube.com/live/…"));
+    box.appendChild(field("Caption","text","",v=>title=v,"Group stage, win and I'm through"));
+    box.appendChild(h("button",{class:"btn primary wide",text:"Go live",onclick:async()=>{
+      if(url&&!safeUrl(url)){toast("The link must start with https://");return}
+      const plat=/youtu/i.test(url)?"YouTube":/twitch/i.test(url)?"Twitch":/kick/i.test(url)?"Kick":"Stream";
+      await act("go_live",{p_team:S.id,p_pin:S.pin,p_match:pick,p_url:url,p_title:title,p_platform:plat},
+        "You're live. Everyone can see your match now.");
+    }}));
+  }
+  p.appendChild(box);
+  p.appendChild(h("div",{class:"banner info"},
+    "eFootball has no public connection for other apps, and a web page can't record your game screen. Your phone's own broadcast does that — this app gathers everyone's streams in one place."));
+}
+
+/* ================= ADMIN ================= */
+function renderAdmin(){
+  const p=clear($("#p-admin"));
+  if(!sb){p.appendChild(h("div",{class:"empty"},h("h3",{text:"Not connected"}),"Finish the setup on the Cup tab."));return}
+  if(!isAdmin()){
+    p.appendChild(h("div",{class:"sec"},"Admin"));
+    let pin="";
+    const box=h("div",{class:"card"});
+    box.appendChild(h("div",{class:"note",style:"margin:0 0 9px",text:"Only the organiser needs this. Enter your admin PIN to manage the cup."}));
+    box.appendChild(field("Admin PIN","password","",v=>pin=v,"••••"));
+    box.appendChild(h("button",{class:"btn primary wide",text:"Unlock admin",onclick:async()=>{
+      const r=await rpc("cup_admin_ok",{p_cup:S.cup,p_pin:pin});
+      if(r.ok&&r.data){S.adminPin=pin;saveMe();toast("Admin unlocked");renderAll();}
+      else if(r.ok) toast("Wrong admin PIN");
+    }}));
+    p.appendChild(box);
+    return;
+  }
+  if(!adminDraft){
+    const live=cfg();
+    adminDraft={name:live.name,fee:live.fee,currency:live.currency,slots:live.slots,format:live.format,
+      start:live.starts?toLocalInput(live.starts):"",gap:live.gap,match_len:live.match_len,
+      squad_min:live.squad_min,split:(Array.isArray(live.split)?live.split.slice():[50,30,20]).map(Number),
+      group_size:live.group_size||4,advance_n:live.advance_n||2,report_hours:live.report_hours==null?24:live.report_hours,
+      reg_closes:live.reg_closes?toLocalInput(live.reg_closes):"",auto_start:live.auto_start!==false,
+      require_approval:live.require_approval!==false,
+      round_hours:live.round_hours||24,theme:live.theme||"orange",
+      pay:live.pay,rules:live.rules,newPin:""};
+  }
+  const c=adminDraft, sp=c.split, isOpen=cfg().is_open;
+
+  p.appendChild(h("div",{class:"sec"},"Cup settings"));
+  const box=h("div",{class:"card"});
+  box.appendChild(field("Cup name","text",c.name,v=>c.name=v));
+  box.appendChild(h("div",{class:"two"},field("Entry fee","number",c.fee,v=>c.fee=v),field("Currency","text",c.currency,v=>c.currency=v)));
+  box.appendChild(h("div",{class:"two"},field("Slots","number",c.slots,v=>c.slots=v),
+    select("Format",FORMATS,c.format,v=>{c.format=v;renderAdmin();})));
+  if(c.format==="groups")
+    box.appendChild(h("div",{class:"two"},field("Teams per group","number",c.group_size,v=>c.group_size=v),
+      field("How many advance","number",c.advance_n,v=>c.advance_n=v)));
+  box.appendChild(field("Hours to report a result (0 turns the deadline off)","number",c.report_hours,v=>c.report_hours=v));
+  box.appendChild(h("div",{class:"two"},
+    field("Registration closes","datetime-local",c.reg_closes,v=>c.reg_closes=v),
+    field("Hours per round","number",c.round_hours,v=>c.round_hours=v)));
+  box.appendChild(h("div",{class:"two"},
+    select("Approve each team that joins",["yes","no"],c.require_approval?"yes":"no",v=>c.require_approval=(v==="yes")),
+    select("Draw the fixtures automatically",["yes","no"],c.auto_start?"yes":"no",v=>c.auto_start=(v==="yes")),
+    select("Colour",THEMES,c.theme,v=>{c.theme=v;document.documentElement.setAttribute("data-skin",v);})));
+  box.appendChild(h("div",{class:"two"},field("First round kick-off","datetime-local",c.start,v=>c.start=v),field("Minutes between rounds","number",c.gap,v=>c.gap=v)));
+  box.appendChild(h("div",{class:"two"},field("Match length","text",c.match_len,v=>c.match_len=v),field("Minimum squad size","number",c.squad_min,v=>c.squad_min=v)));
+  box.appendChild(h("div",{class:"three"},field("1st %","number",sp[0],v=>sp[0]=+v),field("2nd %","number",sp[1],v=>sp[1]=+v),field("3rd %","number",sp[2],v=>sp[2]=+v)));
+  box.appendChild(field("Payment details players see","text",c.pay,v=>c.pay=v,"MoMo 024 000 0000 — Raymond"));
+  const ta=h("textarea",null);ta.value=c.rules;ta.addEventListener("input",()=>c.rules=ta.value);
+  box.appendChild(h("div",{class:"field"},h("label",{text:"Rules"}),ta));
+  box.appendChild(field("Change admin PIN (leave blank to keep)","password",c.newPin,v=>c.newPin=v));
+  box.appendChild(h("div",{class:"btnrow"},
+    h("button",{class:"btn primary",text:"Save settings",onclick:async()=>{
+      const np=c.newPin;
+      const payload={name:c.name,fee:+c.fee,currency:c.currency,slots:+c.slots,format:c.format,
+        starts:c.start?new Date(c.start).toISOString():null,gap:+c.gap,match_len:c.match_len,
+        squad_min:+c.squad_min,group_size:+c.group_size,advance_n:+c.advance_n,report_hours:+c.report_hours,
+        reg_closes:c.reg_closes?new Date(c.reg_closes).toISOString():"",auto_start:!!c.auto_start,
+        require_approval:!!c.require_approval,
+        round_hours:+c.round_hours,theme:c.theme,
+        is_open:isOpen,split:sp.map(Number),pay:c.pay,rules:c.rules,new_admin_pin:np};
+      if(await act("admin_save_config",{p_cup:S.cup,p_pin:S.adminPin,p_cfg:payload},"Settings saved")){
+        if(np){S.adminPin=np;saveMe();}
+        adminDraft=null;renderAll(true);
+      }
+    }}),
+    h("button",{class:"btn",text:isOpen?"Close registration":"Open registration",onclick:async()=>{
+      await act("admin_save_config",{p_cup:S.cup,p_pin:S.adminPin,p_cfg:{is_open:!isOpen}},isOpen?"Registration closed":"Registration open");
+      adminDraft=null;renderAll(true);
+    }}),
+    h("button",{class:"btn",text:"Lock admin",onclick:()=>{S.adminPin=null;adminDraft=null;saveMe();renderAll(true)}})
+  ));
+  p.appendChild(box);
+
+  p.appendChild(h("div",{class:"sec"},"Schedule"));
+  const sb2=h("div",{class:"card"});
+  sb2.appendChild(h("div",{class:"note",style:"margin:0 0 9px",
+    text:S.matches.length?S.matches.length+" matches scheduled. Generating again replaces them.":"Generate once everyone has registered."}));
+  sb2.appendChild(h("button",{class:"btn primary wide",style:"margin-bottom:9px",
+    text:"Start the cup now",onclick:async()=>{
+      if(okTeams().length<2){toast("You need at least two approved teams");return}
+      if(!confirm("Close registration and draw the fixtures right now?"))return;
+      const r=await rpc("admin_start_now",{p_cup:S.cup,p_pin:S.adminPin});
+      if(r.ok){adminDraft=null;toast("The cup has started");await refresh(true);}
+    }}));
+  sb2.appendChild(h("p",{class:"note",style:"margin:0 0 9px",
+    text:"Or set a closing time above and leave it — the app closes registration and draws the fixtures itself."}));
+  if(cfg().format==="groups"&&S.matches.some(m=>m.stage==="group")){
+    const gm=S.matches.filter(m=>m.stage==="group"),left=gm.filter(m=>m.status!=="final").length;
+    sb2.appendChild(h("div",{class:"note",style:"margin:0 0 9px",
+      text:left?left+" group match"+(left===1?"":"es")+" still to play before the knockout can be drawn."
+               :"Every group match is settled. Draw the knockout now."}));
+    sb2.appendChild(h("button",{class:"btn primary wide",style:"margin-bottom:9px",
+      text:"Build knockout from the groups",onclick:buildKnockout}));
+  }
+  sb2.appendChild(h("div",{class:"btnrow"},
+    h("button",{class:"btn primary",text:S.matches.length?"Regenerate the whole schedule":"Generate fixtures",onclick:generateFixtures}),
+    h("button",{class:"btn danger",text:"Clear fixtures",onclick:async()=>{
+      if(confirm("Delete every fixture?")) await act("admin_clear_matches",{p_cup:S.cup,p_pin:S.adminPin},"Fixtures cleared");
+    }})));
+  p.appendChild(sb2);
+
+  const waiting=waitingTeams();
+  p.appendChild(h("div",{class:"sec"},"Requests to join — "+waiting.length));
+  const wb=h("div",{class:"card"});
+  if(!waiting.length) wb.appendChild(h("div",{class:"note",style:"margin:0",text:"Nobody is waiting."}));
+  waiting.forEach(t=>{
+    const num=String(t.phone||"").replace(/[^0-9]/g,"");
+    const wa="https://wa.me/"+(num.length===10&&num[0]==="0"?"233"+num.slice(1):num);
+    wb.appendChild(h("div",{class:"rowline"},
+      h("div",{class:"g1"},h("div",{class:"nm",text:t.team}),
+        h("div",{class:"sub",text:[t.efid,t.phone,(t.squad||[]).length+" cards"].filter(Boolean).join(" · ")})),
+      num.length>=9?h("a",{class:"btn sm",style:"text-decoration:none",href:wa,target:"_blank",
+        rel:"noopener noreferrer",text:"Chat"}):null,
+      h("button",{class:"btn sm primary",text:"Let in",
+        onclick:()=>act("admin_approve_team",{p_cup:S.cup,p_pin:S.adminPin,p_team:t.id,p_ok:true},t.team+" is in")}),
+      h("button",{class:"btn sm danger",text:"✕",onclick:async()=>{
+        if(confirm("Turn down "+t.team+"?"))
+          await act("admin_remove_team",{p_cup:S.cup,p_pin:S.adminPin,p_team:t.id},"Turned down");
+      }})));
+  });
+  p.appendChild(wb);
+
+  p.appendChild(h("div",{class:"sec"},"Finish this cup"));
+  const fb=h("div",{class:"card"});
+  const pod=podium();
+  fb.appendChild(h("div",{class:"note",style:"margin:0 0 9px",
+    text:pod.champion?("Winner: "+pod.champion+". Filing it keeps every fixture, result, screenshot and squad on record, then clears the app for your next cup.")
+                     :"No winner yet. You can still file it, but the record will show no champion."}));
+  let archName="";
+  fb.appendChild(field("Name for the record","text",cfg().name,v=>archName=v));
+  fb.appendChild(h("button",{class:"btn primary wide",text:"Finish and file this cup",onclick:async()=>{
+    if(!okTeams().length){toast("There is nothing to file yet");return}
+    if(!confirm("File this cup and clear the app for a new one? Teams, fixtures and results move to Past cups."))return;
+    const snap={config:cfg(),teams:okTeams(),matches:S.matches,reports:S.reports};
+    const r=await rpc("admin_archive_cup",{p_cup:S.cup,p_pin:S.adminPin,p_name:archName||cfg().name,
+      p_champion:pod.champion,p_runner:pod.runner,p_third:pod.third,
+      p_pot:pot(),p_teams:okTeams().length,p_snapshot:snap,p_reset:true});
+    if(r.ok){S.id=null;S.pin=null;draft=null;adminDraft=null;saveMe();
+      toast("Filed. Registration is open for the next cup.");await refresh(true);}
+  }}));
+  p.appendChild(fb);
+
+  p.appendChild(h("div",{class:"sec"},"Teams and payments — "+money(pot())+" collected"));
+  const tb=h("div",{class:"card"});
+  if(!okTeams().length) tb.appendChild(h("div",{class:"note",text:"No teams in yet."}));
+  okTeams().forEach(t=>tb.appendChild(h("div",{class:"rowline"},
+    h("div",{class:"g1"},
+      h("div",{class:"nm",text:t.team}),
+      h("div",{class:"sub",text:[t.efid,t.phone,(t.squad||[]).length+" cards"].filter(Boolean).join(" · ")})),
+    h("button",{class:"btn sm "+(t.paid?"":"primary"),text:t.paid?"Paid":"Mark paid",
+      onclick:()=>act("admin_set_paid",{p_cup:S.cup,p_pin:S.adminPin,p_team:t.id,p_paid:!t.paid})}),
+    h("button",{class:"btn sm",text:"PIN",onclick:async()=>{
+      const np=prompt("New PIN for "+t.team+":");if(!np)return;
+      await act("admin_reset_team_pin",{p_cup:S.cup,p_pin:S.adminPin,p_team:t.id,p_new:np},"PIN reset");
+    }}),
+    h("button",{class:"btn sm danger",text:"✕",onclick:async()=>{
+      if(confirm("Remove "+t.team+" from the cup?")) await act("admin_remove_team",{p_cup:S.cup,p_pin:S.adminPin,p_team:t.id},"Removed");
+    }})
+  )));
+  p.appendChild(tb);
+}
+function roundRobin(ids){
+  const a=ids.slice();if(a.length%2)a.push(null);
+  const n=a.length,out=[];
+  for(let r=0;r<n-1;r++){
+    const pairs=[];
+    for(let i=0;i<n/2;i++){const x=a[i],y=a[n-1-i];if(x&&y)pairs.push(r%2?[y,x]:[x,y]);}
+    out.push(pairs);a.splice(1,0,a.pop());
+  }
+  return out;
+}
+function koName(n){return n===2?"Final":n===4?"Semi-finals":n===8?"Quarter-finals":"Round of "+n}
+function buildBracket(seeds,startRound,base,gap){
+  let size=1;while(size<seeds.length)size*=2;
+  const list=seeds.slice();while(list.length<size)list.push(null);
+  const rounds=[];let count=size/2,r=startRound;
+  while(count>=1){
+    const cur=[];
+    for(let i=0;i<count;i++)cur.push({id:"k"+r+"_"+i,round:r,round_name:koName(count*2),stage:"ko",
+      home:null,away:null,home_score:0,away_score:0,status:"scheduled",next_id:null,slot:null,
+      kick:new Date(base+(r-startRound)*gap).toISOString()});
+    rounds.push(cur);count/=2;r++;
+  }
+  for(let k=0;k<rounds.length-1;k++)
+    rounds[k].forEach((m,i)=>{m.next_id=rounds[k+1][Math.floor(i/2)].id;m.slot=i%2;});
+  rounds[0].forEach((m,i)=>{m.home=list[2*i]||null;m.away=list[2*i+1]||null;});
+  const out=[];rounds.forEach(rd=>rd.forEach(m=>out.push(m)));
+  out.forEach(m=>{if(m.round===startRound&&m.home&&!m.away){
+    m.status="final";m.home_score=3;m.away_score=0;
+    const nx=out.find(z=>z.id===m.next_id);
+    if(nx){if(m.slot===1)nx.away=m.home;else nx.home=m.home;}}});
+  return out;
+}
+async function generateFixtures(){
+  const c=cfg(),ids=okTeams().map(t=>t.id);
+  if(ids.length<2){toast("You need at least two approved teams");return}
+  if(S.matches.length&&!confirm("This wipes every fixture, score and report, and starts the cup again from scratch. Continue?"))return;
+  const base=c.starts?new Date(c.starts).getTime():Date.now()+3600000;
+  const gap=(+c.gap||45)*60000;
+  let out=[],assign=null;
+
+  if(c.format==="knockout"){
+    out=buildBracket(ids.slice(),1,base,gap);
+  }else if(c.format==="groups"){
+    const size=Math.max(2,+c.group_size||4);
+    const G=Math.max(1,Math.ceil(ids.length/size));
+    if(ids.length<G*2){toast("Not enough teams for that many groups");return}
+    const buckets=[];for(let i=0;i<G;i++)buckets.push([]);
+    ids.forEach((id,i)=>{const row=Math.floor(i/G),col=i%G;
+      buckets[row%2===0?col:(G-1-col)].push(id);});
+    assign=[];
+    buckets.forEach((ids2,gi)=>ids2.forEach(id=>assign.push({team:id,grp:gi})));
+    buckets.forEach((ids2,gi)=>{
+      roundRobin(ids2).forEach((pairs,r)=>pairs.forEach((pr,i)=>out.push({
+        id:"g"+gi+"_"+(r+1)+"_"+i,round:r+1,stage:"group",
+        round_name:"Group "+groupLetter(gi)+" · Matchday "+(r+1),
+        home:pr[0],away:pr[1],home_score:0,away_score:0,status:"scheduled",
+        next_id:null,slot:null,kick:new Date(base+r*gap).toISOString()})));
+    });
+  }else{
+    roundRobin(ids).forEach((pairs,r)=>pairs.forEach((pr,i)=>out.push({
+      id:"m"+(r+1)+"_"+i,round:r+1,stage:"league",round_name:"Matchday "+(r+1),
+      home:pr[0],away:pr[1],home_score:0,away_score:0,status:"scheduled",
+      next_id:null,slot:null,kick:new Date(base+r*gap).toISOString()})));
+  }
+
+  if(assign) if(!await act("admin_set_groups",{p_pin:S.adminPin,p_assign:assign})) return;
+  await act("admin_save_matches",{p_cup:S.cup,p_pin:S.adminPin,p_matches:out,p_fresh:true},
+    out.length+" matches scheduled"+(assign?" across "+groupCount()+" groups":""));
+}
+async function buildKnockout(){
+  const c=cfg(),gm=S.matches.filter(m=>m.stage==="group");
+  if(!gm.length){toast("Generate the group stage first");return}
+  if(gm.some(m=>m.status!=="final")){toast("Some group matches are still unplayed");return}
+  if(S.matches.some(m=>m.stage==="ko")&&!confirm("Draw the knockout again? Any knockout results are lost."))return;
+  const G=groupCount(),adv=Math.max(1,+c.advance_n||2);
+  const per=[];for(let gi=0;gi<G;gi++)per.push(groupTable(gi).slice(0,adv).map(r=>r.id));
+  const seeds=[];
+  if(adv===2){
+    for(let i=0;i<G;i+=2){
+      const a=per[i]||[],b=per[i+1]||[];
+      if(a[0])seeds.push(a[0]); if(b[1])seeds.push(b[1]);
+      if(b[0])seeds.push(b[0]); if(a[1])seeds.push(a[1]);
+    }
+  }else{
+    for(let pos=0;pos<adv;pos++)for(let gi=0;gi<G;gi++)if(per[gi]&&per[gi][pos])seeds.push(per[gi][pos]);
+  }
+  if(seeds.length<2){toast("Not enough qualifiers yet");return}
+  const startRound=Math.max.apply(null,gm.map(m=>m.round))+1;
+  const base=Date.now()+3600000,gap=(+c.gap||45)*60000;
+  const ko=buildBracket(seeds,startRound,base,gap);
+  const keep=gm.map(m=>({id:m.id,round:m.round,round_name:m.round_name,stage:"group",home:m.home,away:m.away,
+    home_score:m.home_score,away_score:m.away_score,status:m.status,next_id:null,slot:null,kick:m.kick}));
+  await act("admin_save_matches",{p_cup:S.cup,p_pin:S.adminPin,p_matches:keep.concat(ko),p_fresh:false},
+    seeds.length+" teams through to the "+koName(ko.filter(m=>m.round===startRound).length*2));
+}
+
+/* ================= tournament picker ================= */
+async function loadCups(q){
+  if(!sb) return;
+  const r=await sb.rpc("list_cups",{p_q:q||""});
+  if(!r.error) S.cups=r.data||[];
+}
+function enterCup(c){
+  if(c.id===S.cup){ setTab("home"); return; }
+  S.cup=c.id;S.cupCode=c.code;S.cfg=null;S.teams=[];S.matches=[];S.lives=[];S.reports=[];S.archives=[];
+  S.loaded=false;draft=null;draftFor=null;adminDraft=null;S.tab="home";
+  try{localStorage.setItem("efcup.lastCup",c.code)}catch(e){}
+  if((location.hash||"").replace(/^#/,"")!==c.code) location.hash=c.code;
+  loadMe();
+  $("#app").hidden=false;
+  renderAll(true);
+  sweep().then(()=>refresh(true));
+}
+function showPicker(){
+  $("#app").hidden=false;S.tab="find";renderAll(true);
+  loadCups(cupQuery).then(()=>renderPicker());
+}
+function leaveCup(){
+  S.cup=null;S.cupCode="";S.cfg=null;S.teams=[];S.matches=[];S.lives=[];S.reports=[];S.archives=[];
+  S.id=null;S.pin=null;S.adminPin=null;S.loaded=false;
+  try{localStorage.removeItem("efcup.lastCup")}catch(e){}
+  if(location.hash) history.replaceState(null,"",location.pathname);
+  document.documentElement.setAttribute("data-skin","orange");
+  S.tab="find";renderAll(true);
+}
+let cupQuery="";
+function renderPicker(){
+  const p=clear($("#p-find"));
+  p.appendChild(h("div",{class:"hero"},
+    h("div",{class:"mk",text:"eF"}),
+    h("div",null,h("h1",{text:"eFootball Cups"}),
+      h("div",{class:"sub",style:"margin:0",text:"Find a tournament, or run your own"}))));
+  p.appendChild(h("button",{class:"btn primary wide",style:"margin:4px 0 10px;padding:14px",
+    text:"Start my own tournament",onclick:openRequest}));
+  if(S.plat) p.appendChild(h("p",{class:"note",style:"text-align:center;margin:0 0 14px",
+    text:"Costs "+(S.plat.currency||"GHS")+" "+Number(S.plat.price||0)+" to open one. Pay "
+      +S.plat.owner_name+" on "+S.plat.owner_phone+"."}));
+
+  if(!sb){p.appendChild(h("div",{class:"banner bad"},"Not connected to the database."));return}
+
+  const q=h("input",{class:"search",type:"search",placeholder:"Search tournaments by name",value:cupQuery});
+  let t=null;
+  q.addEventListener("input",()=>{cupQuery=q.value;clearTimeout(t);
+    t=setTimeout(async()=>{await loadCups(cupQuery);renderPicker();
+      const nq=$("#p-find .search"); if(nq){nq.focus();nq.setSelectionRange(nq.value.length,nq.value.length);}},300);});
+  p.appendChild(q);
+
+  p.appendChild(h("div",{class:"sec"},cupQuery?"Matching tournaments":"Tournaments you can join"));
+  if(!S.cups.length){
+    p.appendChild(h("div",{class:"empty"},h("h3",{text:cupQuery?"Nothing found":"No tournaments yet"}),
+      cupQuery?"Try a different name.":"Be the first to run one."));
+  }else{
+    S.cups.forEach(c=>{
+      const initials=c.name.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase();
+      p.appendChild(h("button",{class:"cuprow"+(c.id===S.cup?" livefx":""),onclick:()=>enterCup(c)},
+        h("div",{class:"badge2",text:initials}),
+        h("div",{style:"min-width:0;flex:1"},
+          h("div",{class:"nm",text:c.name}),
+          h("div",{class:"pv",text:[c.owner_name?"by "+c.owner_name:null,
+            c.teams+"/"+c.slots+" teams",(c.currency||"GHS")+" "+Number(c.fee||0)].filter(Boolean).join(" · ")})),
+        c.live>0?h("span",{class:"pill live"},h("i",{class:"blink"}),"LIVE")
+          :h("span",{class:"pill "+(c.is_open?"open":"shut"),text:c.is_open?"Open":"Closed"})));
+    });
+  }
+
+  if(S.plat&&S.plat.notice) p.appendChild(h("div",{class:"banner info",style:"margin-top:10px"},S.plat.notice));
+  p.appendChild(h("button",{class:"btn ghost wide",style:"margin-top:18px;border:0;color:var(--muted)",
+    text:"Organiser area",onclick:openPlatform}));
+}
+
+function openRequest(){
+  const f={name:"",owner:"",phone:"",pin:"",pin2:""};
+  const ov=h("div",{class:"overlay",onclick:e=>{if(e.target===ov)document.body.removeChild(ov)}});
+  const sheet=h("div",{class:"sheet"});
+  sheet.appendChild(h("h3",{text:"Start your own tournament"}));
+  const price=S.plat?((S.plat.currency||"GHS")+" "+Number(S.plat.price||0)):"";
+  sheet.appendChild(h("div",{class:"note",style:"margin:0",
+    text:"Fill this in, pay "+price+", and your tournament goes live once "+(S.plat?S.plat.owner_name:"the organiser")+" confirms."}));
+  sheet.appendChild(field("Tournament name","text","",v=>f.name=v,"Adenta Champions League"));
+  sheet.appendChild(field("Your name","text","",v=>f.owner=v,"Kwesi"));
+  sheet.appendChild(field("Your phone number","tel","",v=>f.phone=v,"024…"));
+  sheet.appendChild(h("div",{class:"two"},
+    field("Choose your admin PIN","password","",v=>f.pin=v,"••••"),
+    field("Type it again","password","",v=>f.pin2=v,"••••")));
+  sheet.appendChild(h("p",{class:"note",
+    text:"This PIN is how you will run your tournament. Nobody sends it to you — write it down now."}));
+  const go=h("button",{class:"btn primary wide",style:"margin-top:8px",text:"Request my tournament"});
+  go.addEventListener("click",async()=>{
+    if(f.name.trim().length<3){toast("Give the tournament a name");return}
+    if(f.phone.trim().length<9){toast("We need your phone number");return}
+    if(f.pin.length<4){toast("Your PIN needs at least 4 digits");return}
+    if(f.pin!==f.pin2){toast("The two PINs don't match");return}
+    go.disabled=true;go.textContent="Sending…";
+    const r=await rpc("request_cup",{p_name:f.name.trim(),p_owner:f.owner.trim(),
+      p_phone:f.phone.trim(),p_pin:f.pin});
+    go.disabled=false;go.textContent="Request my tournament";
+    if(!r.ok)return;
+    const code=r.data&&r.data.code;
+    const link=location.origin+location.pathname+"#"+code;
+    clear(sheet);
+    sheet.appendChild(h("h3",{text:"Almost there"}));
+    sheet.appendChild(h("div",{class:"banner info",style:"margin-top:10px"},
+      "Your tournament is created but hidden until payment is confirmed."));
+    sheet.appendChild(h("div",{class:"card"},
+      h("div",{class:"nm",text:f.name.trim()}),
+      h("div",{class:"note",style:"margin:4px 0 0",text:"Your link once it is live:"}),
+      h("div",{style:"word-break:break-all;font-weight:600;margin-top:3px",text:link}),
+      h("div",{class:"note",text:"Your admin PIN is the one you just chose. It will work the moment the tournament is approved."})));
+    if(S.plat){
+      const msg="Hello "+S.plat.owner_name+", I have requested a tournament called \""+f.name.trim()
+        +"\" on the eFootball Cups app. I am sending "+(S.plat.currency||"GHS")+" "+Number(S.plat.price||0)+" now.";
+      const num=String(S.plat.owner_phone||"").replace(/[^0-9]/g,"");
+      const wa="https://wa.me/"+(num.length===10&&num[0]==="0"?"233"+num.slice(1):num)+"?text="+encodeURIComponent(msg);
+      sheet.appendChild(h("div",{class:"card"},
+        h("div",{class:"nm",text:"Pay "+(S.plat.currency||"GHS")+" "+Number(S.plat.price||0)}),
+        h("div",{class:"note",style:"margin:4px 0 0",text:S.plat.owner_phone+" — "+S.plat.owner_name})));
+      sheet.appendChild(h("a",{class:"watch",href:wa,target:"_blank",rel:"noopener noreferrer",
+        text:"Message "+S.plat.owner_name+" on WhatsApp"}));
+    }
+    sheet.appendChild(h("button",{class:"btn wide",style:"margin-top:10px",text:"Done",
+      onclick:()=>{if(ov.parentNode)document.body.removeChild(ov);loadCups(cupQuery).then(renderPicker);}}));
+  });
+  sheet.appendChild(go);
+  sheet.appendChild(h("button",{class:"btn wide",style:"margin-top:8px",text:"Cancel",
+    onclick:()=>{if(ov.parentNode)document.body.removeChild(ov)}}));
+  ov.appendChild(sheet);document.body.appendChild(ov);
+}
+
+async function openPlatform(){
+  const ov=h("div",{class:"overlay",onclick:e=>{if(e.target===ov)document.body.removeChild(ov)}});
+  const sheet=h("div",{class:"sheet"});
+  ov.appendChild(sheet);document.body.appendChild(ov);
+  async function draw(){
+    clear(sheet);
+    sheet.appendChild(h("h3",{text:"Organiser area"}));
+    if(!S.platPin){
+      let pin="";
+      sheet.appendChild(h("div",{class:"note",style:"margin:0",text:"Only the person who runs this app needs this."}));
+      sheet.appendChild(field("Organiser PIN","password","",v=>pin=v,"••••"));
+      sheet.appendChild(h("button",{class:"btn primary wide",text:"Unlock",onclick:async()=>{
+        if(pin.length<4){toast("Enter your organiser PIN");return}
+        const chk=await rpc("platform_save",{p_pin:pin,p_cfg:{}});
+        if(chk.ok){S.platPin=pin;saveMe();draw();}
+      }}));
+      sheet.appendChild(h("button",{class:"btn wide",style:"margin-top:8px",text:"Close",
+        onclick:()=>{if(ov.parentNode)document.body.removeChild(ov)}}));
+      return;
+    }
+    const r=await rpc("platform_pending",{p_pin:S.platPin});
+    S.platList=(r.ok&&r.data)||[];
+    const pend=S.platList.filter(c=>c.status==="pending");
+    sheet.appendChild(h("div",{class:"sec"},"Waiting for approval — "+pend.length));
+    if(!pend.length) sheet.appendChild(h("div",{class:"empty"},"No requests right now."));
+    pend.forEach(c=>{
+      const num=String(c.owner_phone||"").replace(/[^0-9]/g,"");
+      const wa="https://wa.me/"+(num.length===10&&num[0]==="0"?"233"+num.slice(1):num);
+      sheet.appendChild(h("div",{class:"card"},
+        h("div",{class:"nm",text:c.name}),
+        h("div",{class:"sub",text:(c.owner_name||"—")+" · "+c.owner_phone}),
+        h("div",{class:"btnrow",style:"margin-top:9px"},
+          h("button",{class:"btn sm primary",text:"Approve",onclick:async()=>{
+            if(await act("platform_set_status",{p_pin:S.platPin,p_cup:c.id,p_status:"active"},"Approved")){
+              await loadCups(cupQuery);draw();}
+          }}),
+          h("a",{class:"btn sm",style:"text-decoration:none",href:wa,target:"_blank",rel:"noopener noreferrer",text:"WhatsApp"}),
+          h("button",{class:"btn sm danger",text:"Delete",onclick:async()=>{
+            if(!confirm("Delete this request?"))return;
+            if(await act("platform_delete",{p_pin:S.platPin,p_cup:c.id},"Deleted")){await loadCups(cupQuery);draw();}
+          }}))));
+    });
+
+    const live=S.platList.filter(c=>c.status==="active");
+    sheet.appendChild(h("div",{class:"sec"},"Running — "+live.length));
+    live.forEach(c=>sheet.appendChild(h("div",{class:"rowline"},
+      h("div",{class:"g1"},h("div",{class:"nm",text:c.name}),
+        h("div",{class:"sub",text:(c.owner_name||"—")+" · "+c.owner_phone})),
+      h("button",{class:"btn sm",text:"Pause",onclick:async()=>{
+        if(await act("platform_set_status",{p_pin:S.platPin,p_cup:c.id,p_status:"pending"},"Paused")){
+          await loadCups(cupQuery);draw();}
+      }}))));
+
+    sheet.appendChild(h("div",{class:"sec"},"Your settings"));
+    const pf=Object.assign({owner_name:"",owner_phone:"",price:0,currency:"GHS",notice:""},S.plat||{});
+    let newPin="";
+    const box=h("div",{class:"card"});
+    box.appendChild(h("div",{class:"two"},
+      field("Your name","text",pf.owner_name,v=>pf.owner_name=v),
+      field("Your phone","tel",pf.owner_phone,v=>pf.owner_phone=v)));
+    box.appendChild(h("div",{class:"two"},
+      field("Price per tournament","number",pf.price,v=>pf.price=v),
+      field("Currency","text",pf.currency,v=>pf.currency=v)));
+    box.appendChild(field("Notice on the front page","text",pf.notice,v=>pf.notice=v));
+    box.appendChild(field("Change organiser PIN","password","",v=>newPin=v));
+    box.appendChild(h("button",{class:"btn primary wide",text:"Save",onclick:async()=>{
+      const cfg={owner_name:pf.owner_name,owner_phone:pf.owner_phone,price:+pf.price,
+                 currency:pf.currency,notice:pf.notice,new_pin:newPin};
+      if(await act("platform_save",{p_pin:S.platPin,p_cfg:cfg},"Saved")){
+        if(newPin){S.platPin=newPin;saveMe();}
+        const pi=await rpc("platform_info");if(pi.ok)S.plat=pi.data;
+        renderPicker();draw();
+      }
+    }}));
+    box.appendChild(h("button",{class:"btn wide",style:"margin-top:8px",text:"Lock organiser area",
+      onclick:()=>{S.platPin=null;saveMe();draw()}}));
+    sheet.appendChild(box);
+    sheet.appendChild(h("button",{class:"btn wide",style:"margin-top:10px",text:"Close",
+      onclick:()=>{if(ov.parentNode)document.body.removeChild(ov)}}));
+  }
+  draw();
+}
+
+/* ================= shell ================= */
+function setTab(t){
+  if(!S.cup) t="find";
+  S.tab=t;
+  ["find","home","squad","fixtures","live","admin"].forEach(k=>$("#p-"+k).classList.toggle("on",k===t));
+  document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t?"true":"false"));
+}
+let pendingRender=false;
+function countdown(iso){
+  if(!iso) return "";
+  const t=new Date(iso).getTime(); if(isNaN(t)) return "";
+  const left=t-Date.now();
+  if(left<=0) return "closed";
+  const d=Math.floor(left/86400000),hh=Math.floor(left%86400000/3600000),mm=Math.floor(left%3600000/60000);
+  return d?d+"d "+hh+"h left":(hh?hh+"h "+mm+"m left":mm+"m left");
+}
+function renderAll(force){
+  document.documentElement.setAttribute("data-skin",(cfg().theme||"orange"));
+  const ae=document.activeElement;
+  if(!force&&ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)){pendingRender=true;return;}
+  pendingRender=false;
+  const c=cfg(),mine=myTeam();
+  $("#hTitle").textContent=c.name||"eFootball Cup";
+  $("#hSub").textContent=!sb?"Setup not finished"
+    :(okTeams().length+" team"+(okTeams().length===1?"":"s")+" · "+money(pot())+" pot"
+      +(mine?" · "+mine.team:"")+(isAdmin()?" · admin":""));
+  if(!S.cup){ $("#hTitle").textContent="eFootball Cups";
+    $("#hSub").textContent="Find a tournament, or run your own"; }
+  document.querySelectorAll(".tab").forEach(b=>{ if(b.dataset.tab!=="find") b.hidden=!S.cup; });
+  const lb=$("#lBadge");
+  if(S.lives.length&&S.cup){lb.hidden=false;lb.textContent=String(S.lives.length)}else{lb.hidden=true}
+  const fb=$("#fBadge"),ab=$("#aBadge");
+  const mj=S.cup?myJobs().filter(j=>j.kind!=="nudge").length:0;
+  const aj=S.cup?adminJobs().length:0;
+  if(mj){fb.hidden=false;fb.textContent=String(mj)}else{fb.hidden=true}
+  if(aj){ab.hidden=false;ab.textContent=String(aj)}else{ab.hidden=true}
+  renderPicker();
+  if(S.cup){renderHome();renderSquad();renderFixtures();renderLive();renderAdmin();}
+  setTab(S.tab);
+}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+$("#themeBtn").onclick=()=>{
+  const cur=document.documentElement.getAttribute("data-theme");
+  const dark=cur?cur==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.setAttribute("data-theme",dark?"light":"dark");
+};
+
+async function sweep(){ if(sb) try{ await sb.rpc("auto_tick"); }catch(e){} }
+
+if(window.CUP&&CUP.url&&CUP.key&&window.supabase){
+  sb=window.supabase.createClient(CUP.url,CUP.key);
+}
+$("#switchCup").onclick=()=>showPicker();
+window.addEventListener("hashchange",()=>{
+  const code=(location.hash||"").replace(/^#/,"");
+  if(!code){ return; }
+  if(code===S.cupCode) return;
+  const c=S.cups.find(x=>x.code===code);
+  if(c) enterCup(c);
+});
+
+(async function boot(){
+  $("#app").hidden=false;
+  if(!sb){ S.tab="find"; renderAll(true); return; }
+  try{ const pi=await sb.rpc("platform_info"); if(!pi.error) S.plat=pi.data; }catch(e){}
+  S.platPin=localStorage.getItem("efcup.platform")||null;
+  await loadCups("");
+  let code=(location.hash||"").replace(/^#/,"");
+  if(!code){ try{ code=localStorage.getItem("efcup.lastCup")||"" }catch(e){} }
+  checkPush().then(()=>{ if(S.cup) renderAll(true); });
+  const c=S.cups.find(x=>x.code===code);
+  if(c) enterCup(c); else { S.tab="find"; renderAll(true); }
+  setInterval(()=>{ if(document.visibilityState==="visible"&&S.cup) sweep().then(()=>refresh()); },120000);
+  document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"&&S.cup) refresh(); });
+})();
+if("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script>
+</body>
+</html>
